@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:project_kelompok_kamu/screens/dashboard_page.dart';
-import 'package:project_kelompok_kamu/screens/wardrobe_page.dart';
-import 'package:project_kelompok_kamu/screens/lifecycle_page.dart';
-import 'package:project_kelompok_kamu/screens/garment_form_screen.dart';
-import 'package:project_kelompok_kamu/screens/worth_to_buy_screen.dart';
-import 'package:project_kelompok_kamu/screens/analysis_detail_screen.dart';
+import 'package:wisefit_mobile/screens/dashboard_page.dart';
+import 'package:wisefit_mobile/screens/wardrobe_page.dart';
+import 'package:wisefit_mobile/screens/lifecycle_page.dart';
+import 'package:wisefit_mobile/screens/garment_form_screen.dart';
+import 'package:wisefit_mobile/screens/worth_to_buy_screen.dart';
+import 'package:wisefit_mobile/screens/analysis_detail_screen.dart';
 
 class MainMenu extends StatefulWidget {
   const MainMenu({super.key});
