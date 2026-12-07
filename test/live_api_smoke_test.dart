@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wisefit_mobile/models/worth_to_buy.dart';
 import 'package:wisefit_mobile/services/worth_to_buy_api.dart';
 
 void main() {
@@ -9,32 +8,12 @@ void main() {
       'API_BASE_URL',
       defaultValue: 'http://127.0.0.1:8765',
     );
-    const userToken = String.fromEnvironment('USER_API_TOKEN');
-    const analyzerToken = String.fromEnvironment('ANALYZER_API_TOKEN');
-    expect(userToken, isNotEmpty);
-    expect(analyzerToken, isNotEmpty);
-    final user = WorthToBuyApi(
-      baseUrl: baseUrl,
-      sessionToken: userToken,
-      user: ApiUser.fromJson({
-        'id': 1,
-        'username': 'smoke_user',
-        'can_analyze': true,
-        'can_manage_references': false,
-      }),
-    );
-    final analyzer = WorthToBuyApi(
-      baseUrl: baseUrl,
-      sessionToken: analyzerToken,
-      user: ApiUser.fromJson({
-        'id': 2,
-        'username': 'smoke_analyzer',
-        'can_analyze': false,
-        'can_manage_references': true,
-      }),
-    );
+    final user = WorthToBuyApi(baseUrl: baseUrl);
+    final analyzer = WorthToBuyApi(baseUrl: baseUrl);
     addTearDown(user.dispose);
     addTearDown(analyzer.dispose);
+    await analyzer.signIn('smoke_analyzer', 'Smoke-test-password-26!');
+    await user.signIn('smoke_user', 'Smoke-test-password-26!');
     expect(analyzer.user!.canManageReferences, isTrue);
     await expectLater(analyzer.analyses(1), throwsA(isA<ApiException>()));
     final reference = await analyzer.saveReference({
@@ -82,5 +61,8 @@ void main() {
     await user.deleteAnalysis(created.id);
     await expectLater(user.analysis(created.id), throwsA(isA<ApiException>()));
     await analyzer.deleteReference(reference.id);
+    await user.signOut();
+    await analyzer.signOut();
+    expect(user.hasSession, isFalse);
   }, skip: !runLive);
 }

@@ -5,12 +5,12 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/worth_to_buy.dart';
-import '../models/standalone_options.dart';
 
 class ApiException implements Exception {
-  const ApiException(this.message, {this.fields = const {}});
+  const ApiException(this.message, {this.fields = const {}, this.statusCode});
   final String message;
   final Json fields;
+  final int? statusCode;
   @override
   String toString() => message;
 }
@@ -23,13 +23,14 @@ class WorthToBuyApi extends ChangeNotifier {
     String? sessionToken,
   }) : baseUrl = (baseUrl ?? _defaultBaseUrl()).replaceAll(RegExp(r'/+$'), ''),
        _client = client ?? http.Client(),
-       _token = sessionToken;
+       _token = sessionToken?.trim();
   static const module = '/api/worth-to-buy/';
   final String baseUrl;
   final http.Client _client;
   String? _token;
   ApiUser? user;
   bool get hasSession => user != null;
+  bool get hasSavedToken => _token?.isNotEmpty ?? false;
 
   static String _defaultBaseUrl() {
     const configured = String.fromEnvironment('API_BASE_URL');
@@ -39,8 +40,13 @@ class WorthToBuyApi extends ChangeNotifier {
         : 'http://127.0.0.1:8000';
   }
 
-  Future<dynamic> _request(String method, String path, [Json? body]) async {
-    if (!hasSession) {
+  Future<dynamic> _request(
+    String method,
+    String path, {
+    Json? body,
+    bool requiresSession = true,
+  }) async {
+    if (requiresSession && !hasSession) {
       throw const ApiException(
         'Penyimpanan dan data server tersedia setelah sesi login bersama terhubung.',
       );
@@ -48,7 +54,7 @@ class WorthToBuyApi extends ChangeNotifier {
     try {
       final request = http.Request(method, Uri.parse('$baseUrl$path'));
       request.headers['Accept'] = 'application/json';
-      if (_token != null) request.headers['Authorization'] = 'Token $_token';
+      if (hasSavedToken) request.headers['Authorization'] = 'Token $_token';
       if (body != null) {
         request.headers['Content-Type'] = 'application/json';
         request.body = jsonEncode(body);
@@ -72,10 +78,18 @@ class WorthToBuyApi extends ChangeNotifier {
         user = null;
         notifyListeners();
       }
-      final errors = data is Json ? data : <String, dynamic>{};
+      final payload = data is Json ? data : <String, dynamic>{};
+      final fields = payload.containsKey('errors')
+          ? (payload['errors'] is Json
+                ? payload['errors'] as Json
+                : <String, dynamic>{})
+          : (payload.containsKey('detail') ? <String, dynamic>{} : payload);
       throw ApiException(
-        errors['detail']?.toString() ?? 'Periksa kembali isian kamu.',
-        fields: errors,
+        payload['message']?.toString() ??
+            payload['detail']?.toString() ??
+            'Periksa kembali isian kamu.',
+        fields: fields,
+        statusCode: response.statusCode,
       );
     } on TimeoutException {
       throw const ApiException('Server belum merespons. Coba lagi sebentar.');
@@ -86,11 +100,42 @@ class WorthToBuyApi extends ChangeNotifier {
     }
   }
 
-  Future<FormOptions> options() async => FormOptions.fromJson(
-    hasSession
-        ? await _request('GET', '${module}options/') as Json
-        : standaloneFormOptions,
-  );
+  Future<void> restoreSession() async {
+    if (!hasSavedToken || hasSession) return;
+    final data = await _request('GET', '/api/auth/me/', requiresSession: false);
+    user = ApiUser.fromJson(data as Json);
+    notifyListeners();
+  }
+
+  Future<void> signIn(String username, String password) async {
+    final data = await _request(
+      'POST',
+      '/api/auth/login/',
+      body: {'username': username.trim(), 'password': password},
+      requiresSession: false,
+    ) as Json;
+    final account = ApiUser.fromJson(data['user'] as Json);
+    final token = data['token'] as String;
+    if (token.isEmpty) {
+      throw const ApiException('Sesi dari server tidak valid.');
+    }
+    _token = token;
+    user = account;
+    notifyListeners();
+  }
+
+  Future<void> signOut() async {
+    try {
+      if (hasSession) await _request('POST', '/api/auth/logout/');
+    } finally {
+      _token = null;
+      user = null;
+      notifyListeners();
+    }
+  }
+
+  Future<FormOptions> options() async =>
+      FormOptions.fromJson(await _request('GET', '${module}options/') as Json);
 
   Future<ResultPage<T>> _page<T>(String path, T Function(Json) parse) async {
     final data = await _request('GET', path) as Json;
@@ -113,7 +158,7 @@ class WorthToBuyApi extends ChangeNotifier {
         await _request(
           id == null ? 'POST' : 'PUT',
           '${module}analyses/${id == null ? '' : '$id/'}',
-          values,
+          body: values,
         ) as Json,
       );
   Future<void> deleteAnalysis(int id) async {
@@ -122,10 +167,11 @@ class WorthToBuyApi extends ChangeNotifier {
 
   Future<PurchaseAnalysis> decide(int id, String decision, String note) async =>
       PurchaseAnalysis.fromJson(
-        await _request('POST', '${module}analyses/$id/decision/', {
-          'decision': decision,
-          'decision_note': note,
-        }) as Json,
+        await _request(
+          'POST',
+          '${module}analyses/$id/decision/',
+          body: {'decision': decision, 'decision_note': note},
+        ) as Json,
       );
   Future<PurchaseAnalysis> refreshCarbon(int id) async =>
       PurchaseAnalysis.fromJson(
@@ -157,7 +203,7 @@ class WorthToBuyApi extends ChangeNotifier {
         await _request(
           id == null ? 'POST' : 'PUT',
           '${module}references/${id == null ? '' : '$id/'}',
-          values,
+          body: values,
         ) as Json,
       );
   Future<void> deleteReference(int id) async {
@@ -166,9 +212,11 @@ class WorthToBuyApi extends ChangeNotifier {
 
   Future<ClothingReference> publish(int id, bool published) async =>
       ClothingReference.fromJson(
-        await _request('POST', '${module}references/$id/publication/', {
-          'is_published': published,
-        }) as Json,
+        await _request(
+          'POST',
+          '${module}references/$id/publication/',
+          body: {'is_published': published},
+        ) as Json,
       );
   @override
   void dispose() {

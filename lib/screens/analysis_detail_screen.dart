@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 
 import '../models/worth_to_buy.dart';
 import '../services/worth_to_buy_api.dart';
 import '../widgets/feedback.dart';
+import '../widgets/module_design.dart';
 import 'garment_form_screen.dart';
 
 class AnalysisDetailScreen extends StatefulWidget {
@@ -171,30 +173,7 @@ class _AnalysisDetailScreenState extends State<AnalysisDetailScreen> {
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 const SizedBox(height: 24),
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: const Color(0xffdce2d0),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        '${result.score}/100',
-                        style: Theme.of(context).textTheme.displayMedium,
-                      ),
-                      const Text('Purchase score'),
-                      const SizedBox(height: 20),
-                      Text(
-                        result.recommendation,
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                      const SizedBox(height: 12),
-                      Text(result.reason),
-                    ],
-                  ),
-                ),
+                AnalysisVerdict(result: result),
                 heading('Rencana pemakaian'),
                 line('Harga', rupiah(item.inputs['price'])),
                 line('Budget', rupiah(item.inputs['budget'])),
