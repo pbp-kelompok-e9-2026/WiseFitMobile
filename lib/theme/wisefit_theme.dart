@@ -6,8 +6,8 @@ class WiseFitStyle {
   static const ink = Color(0xff1b1a17);
   static const soft = Color(0xff5f5a50);
   static const paper = Color(0xfff4efe6);
-  static const deep = Color(0xffeae3d6);
-  static const line = Color(0xffd4c7b0);
+  static const deep = Color(0xffe9e3d7);
+  static const line = Color(0xffcfc7ba);
   static const sage = Color(0xffa8b8a1);
   static const olive = Color(0xff6b6a45);
   static const clay = Color(0xffb2624a);
@@ -26,10 +26,9 @@ class WiseFitStyle {
     final base = ThemeData(useMaterial3: true).textTheme
         .apply(fontFamily: 'HankenGrotesk', bodyColor: ink, displayColor: ink);
     final rounded = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(2),
     );
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(6),
+    final border = UnderlineInputBorder(
       borderSide: const BorderSide(color: line),
     );
     return ThemeData(
@@ -71,17 +70,17 @@ class WiseFitStyle {
         backgroundColor: paper,
         foregroundColor: ink,
         scrolledUnderElevation: 0,
-        toolbarHeight: 64,
+        toolbarHeight: 52,
         centerTitle: false,
         shape: const Border(bottom: BorderSide(color: line)),
         titleTextStyle: base.titleMedium?.copyWith(
-          fontSize: 17,
+          fontSize: 10,
+          letterSpacing: 1.7,
           fontWeight: FontWeight.w500,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: const Color(0xfffffcf7),
+        filled: false,
         border: border,
         enabledBorder: border,
         disabledBorder: border,
@@ -102,7 +101,7 @@ class WiseFitStyle {
           backgroundColor: ink,
           foregroundColor: paper,
           minimumSize: const Size(48, 50),
-          shape: rounded,
+          shape: const StadiumBorder(),
           elevation: 0,
         ),
       ),
@@ -116,10 +115,10 @@ class WiseFitStyle {
       ),
       cardTheme: CardThemeData(
         elevation: 0,
-        color: const Color(0xfffffcf7),
+        color: paper,
         margin: const EdgeInsets.only(bottom: 12),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(3),
           side: const BorderSide(color: line),
         ),
       ),
@@ -127,7 +126,7 @@ class WiseFitStyle {
         backgroundColor: ink,
         foregroundColor: paper,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        shape: const StadiumBorder(),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: paper,

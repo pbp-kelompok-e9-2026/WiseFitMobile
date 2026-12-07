@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../services/worth_to_buy_api.dart';
+import '../theme/wisefit_theme.dart';
+import '../widgets/module_design.dart';
 
 class SessionLoginScreen extends StatefulWidget {
   const SessionLoginScreen({super.key, required this.api, this.initialError});
@@ -53,6 +55,7 @@ class _SessionLoginScreenState extends State<SessionLoginScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text('WiseFit', style: WiseFitStyle.display(25))),
     body: SafeArea(
       child: Center(
         child: SingleChildScrollView(
@@ -65,27 +68,14 @@ class _SessionLoginScreenState extends State<SessionLoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Icon(
-                      Icons.eco_outlined,
-                      size: 48,
-                      color: Color(0xff626947),
+                    const ModuleIntro(
+                      label: 'Akun — Masuk',
+                      title: 'Beli lebih bijak.\nPakai lebih lama.',
+                      description: 'Masuk dengan akun WiseFit untuk melanjutkan analisis pembelianmu.',
                     ),
-                    const SizedBox(height: 20),
-                    Text(
-                      'WiseFit',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.displaySmall,
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Beli lebih bijak. Pakai lebih lama.',
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 24),
-                    const Text(
-                      'Masuk dengan akun yang sama dengan situs WiseFit untuk membuka Worth to Buy.',
-                    ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 28),
+                    const Divider(height: 1),
+                    const SizedBox(height: 12),
                     TextFormField(
                       key: const ValueKey('login-username'),
                       controller: username,
