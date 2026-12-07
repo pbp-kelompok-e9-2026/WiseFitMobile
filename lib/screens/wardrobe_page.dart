@@ -1,8 +1,10 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
+
+import '../theme/wisefit_theme.dart';
 
 class ClothingItemModel {
   final String id;
@@ -60,16 +62,11 @@ class WardrobePage extends StatefulWidget {
 }
 
 class _WardrobePageState extends State<WardrobePage> {
-  static const Color bgCream = Color(0xFFF3EFE7);
-  static const Color inkBlack = Color(0xFF1C1B17);
-  static const Color mutedText = Color(0xFF78756E);
-  static const Color lineBorder = Color(0xFFD8D2C5);
-
   static const List<Color> earthyCardColors = [
-    Color(0xFFA3B19B),
-    Color(0xFFE2BEB4),
-    Color(0xFFD0C8B8),
-    Color(0xFF888F70),
+    WiseFitStyle.sage,
+    WiseFitStyle.blush,
+    WiseFitStyle.deep,
+    WiseFitStyle.olive,
   ];
 
   final _categories = const [
@@ -243,7 +240,6 @@ class _WardrobePageState extends State<WardrobePage> {
         content: Text(
           '${item.name} dipakai (${item.wearCount}x) · CPW: ${_formatRupiah(item.costPerWear)}',
         ),
-        backgroundColor: inkBlack,
         duration: const Duration(seconds: 2),
       ),
     );
@@ -253,20 +249,20 @@ class _WardrobePageState extends State<WardrobePage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: bgCream,
-        title: const Text('Hapus pakaian?', style: TextStyle(color: inkBlack)),
+        title: const Text('Hapus pakaian?'),
         content: Text(
           'Hapus "${item.name}" dari koleksi wardrobe kamu?',
-          style: const TextStyle(color: mutedText),
+          style: const TextStyle(color: WiseFitStyle.soft),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal', style: TextStyle(color: inkBlack)),
+            child: const Text('Batal', style: TextStyle(color: WiseFitStyle.ink)),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFA84343),
+              backgroundColor: WiseFitStyle.clay,
+              minimumSize: const Size(80, 40),
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Hapus'),
@@ -326,7 +322,6 @@ class _WardrobePageState extends State<WardrobePage> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: bgCream,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -350,7 +345,7 @@ class _WardrobePageState extends State<WardrobePage> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: lineBorder,
+                        color: WiseFitStyle.line,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -361,31 +356,29 @@ class _WardrobePageState extends State<WardrobePage> {
                     style: TextStyle(
                       fontSize: 11,
                       letterSpacing: 1.5,
-                      color: mutedText,
+                      color: WiseFitStyle.soft,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Tambah ke Wardrobe',
-                    style: TextStyle(
-                      fontFamily: 'Georgia',
-                      fontSize: 26,
-                      color: inkBlack,
-                    ),
+                    style: WiseFitStyle.display(26),
                   ),
                   const SizedBox(height: 20),
                   TextFormField(
                     controller: nameCtrl,
-                    decoration: _inputDecoration('Nama pakaian (cth: Linen Shirt)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Nama pakaian (cth: Linen Shirt)',
+                    ),
                     validator: (v) =>
                         (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<String>(
                     initialValue: selectedCat,
-                    dropdownColor: bgCream,
-                    decoration: _inputDecoration('Kategori'),
+                    dropdownColor: const Color(0xfffffcf7),
+                    decoration: const InputDecoration(labelText: 'Kategori'),
                     items: _categories
                         .where((c) => c['value'] != 'ALL')
                         .map(
@@ -402,7 +395,9 @@ class _WardrobePageState extends State<WardrobePage> {
                   const SizedBox(height: 14),
                   TextFormField(
                     controller: materialCtrl,
-                    decoration: _inputDecoration('Material (cth: Organic Cotton)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Material (cth: Organic Cotton)',
+                    ),
                     validator: (v) =>
                         (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
                   ),
@@ -410,7 +405,9 @@ class _WardrobePageState extends State<WardrobePage> {
                   TextFormField(
                     controller: priceCtrl,
                     keyboardType: TextInputType.number,
-                    decoration: _inputDecoration('Harga beli (Rp)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Harga beli (Rp)',
+                    ),
                     validator: (v) {
                       final val = double.tryParse(v?.trim() ?? '');
                       if (val == null || val <= 0) {
@@ -422,18 +419,12 @@ class _WardrobePageState extends State<WardrobePage> {
                   const SizedBox(height: 14),
                   TextFormField(
                     controller: imageUrlCtrl,
-                    decoration: _inputDecoration('URL Foto (opsional)'),
+                    decoration: const InputDecoration(
+                      labelText: 'URL Foto (opsional)',
+                    ),
                   ),
                   const SizedBox(height: 24),
                   FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: inkBlack,
-                      foregroundColor: bgCream,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
                     onPressed: isSaving
                         ? null
                         : () async {
@@ -489,7 +480,6 @@ class _WardrobePageState extends State<WardrobePage> {
                           },
                     child: Text(
                       isSaving ? 'Menyimpan...' : 'Simpan Pakaian',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],
@@ -497,29 +487,6 @@ class _WardrobePageState extends State<WardrobePage> {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  InputDecoration _inputDecoration(String label) {
-    return InputDecoration(
-      labelText: label,
-      labelStyle: const TextStyle(color: mutedText, fontSize: 14),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: lineBorder),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: inkBlack, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFA84343)),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFA84343)),
       ),
     );
   }
@@ -535,31 +502,27 @@ class _WardrobePageState extends State<WardrobePage> {
     final visibleItems = _filteredItems;
 
     return Scaffold(
-      backgroundColor: bgCream,
       appBar: AppBar(
-        backgroundColor: bgCream,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Container(color: lineBorder, height: 1),
-        ),
         title: _isSearching
             ? TextField(
                 controller: _searchController,
                 autofocus: true,
-                style: const TextStyle(color: inkBlack, fontSize: 15),
+                style: const TextStyle(color: WiseFitStyle.ink, fontSize: 15),
                 decoration: const InputDecoration(
                   hintText: 'Cari nama atau bahan pakaian...',
-                  hintStyle: TextStyle(color: mutedText),
+                  hintStyle: TextStyle(color: WiseFitStyle.soft),
+                  filled: false,
                   border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: EdgeInsets.zero,
                 ),
                 onChanged: (val) => setState(() => _searchQuery = val),
               )
             : const Text(
                 'WARDROBE',
                 style: TextStyle(
-                  color: inkBlack,
+                  color: WiseFitStyle.ink,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.8,
@@ -569,7 +532,7 @@ class _WardrobePageState extends State<WardrobePage> {
           IconButton(
             icon: Icon(
               _isSearching ? Icons.close : Icons.search,
-              color: inkBlack,
+              color: WiseFitStyle.ink,
             ),
             onPressed: () {
               setState(() {
@@ -587,11 +550,11 @@ class _WardrobePageState extends State<WardrobePage> {
             padding: EdgeInsets.only(right: 16),
             child: CircleAvatar(
               radius: 16,
-              backgroundColor: Color(0xFFE2BEB4),
+              backgroundColor: WiseFitStyle.blush,
               child: Text(
                 'U',
                 style: TextStyle(
-                  color: inkBlack,
+                  color: WiseFitStyle.ink,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -602,18 +565,10 @@ class _WardrobePageState extends State<WardrobePage> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openAddClothingSheet,
-        backgroundColor: inkBlack,
-        foregroundColor: bgCream,
-        elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
         icon: const Icon(Icons.add, size: 20),
-        label: const Text(
-          'Tambah pakaian',
-          style: TextStyle(fontWeight: FontWeight.w500),
-        ),
+        label: const Text('Tambah pakaian'),
       ),
       body: RefreshIndicator(
-        color: inkBlack,
         onRefresh: _fetchWardrobe,
         child: CustomScrollView(
           slivers: [
@@ -628,20 +583,14 @@ class _WardrobePageState extends State<WardrobePage> {
                       style: TextStyle(
                         fontSize: 11,
                         letterSpacing: 1.6,
-                        color: mutedText,
+                        color: WiseFitStyle.soft,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 10),
-                    const Text(
+                    Text(
                       'Your wardrobe is already a collection.',
-                      style: TextStyle(
-                        fontFamily: 'Georgia',
-                        fontSize: 32,
-                        height: 1.15,
-                        color: inkBlack,
-                        fontWeight: FontWeight.w400,
-                      ),
+                      style: WiseFitStyle.display(32),
                     ),
                     const SizedBox(height: 12),
                     const Text(
@@ -649,7 +598,7 @@ class _WardrobePageState extends State<WardrobePage> {
                       style: TextStyle(
                         fontSize: 14,
                         height: 1.45,
-                        color: mutedText,
+                        color: WiseFitStyle.soft,
                       ),
                     ),
                     if (!_hasActiveSession) ...[
@@ -660,12 +609,16 @@ class _WardrobePageState extends State<WardrobePage> {
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          border: Border.all(color: lineBorder),
+                          color: const Color(0xfffffcf7),
+                          border: Border.all(color: WiseFitStyle.line),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
                           'Mode pratinjau lokal · Sinkronisasi PWS aktif otomatis setelah login bersama terhubung.',
-                          style: TextStyle(fontSize: 12, color: mutedText),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: WiseFitStyle.soft,
+                          ),
                         ),
                       ),
                     ],
@@ -681,20 +634,6 @@ class _WardrobePageState extends State<WardrobePage> {
                               label: Text(cat['label']!),
                               selected: isSelected,
                               showCheckmark: false,
-                              backgroundColor: bgCream,
-                              selectedColor: inkBlack,
-                              labelStyle: TextStyle(
-                                color: isSelected ? bgCream : inkBlack,
-                                fontSize: 13,
-                                fontWeight: isSelected
-                                    ? FontWeight.w600
-                                    : FontWeight.w400,
-                              ),
-                              shape: StadiumBorder(
-                                side: BorderSide(
-                                  color: isSelected ? inkBlack : lineBorder,
-                                ),
-                              ),
                               onSelected: (_) {
                                 setState(() {
                                   _selectedCategory = cat['value']!;
@@ -713,9 +652,7 @@ class _WardrobePageState extends State<WardrobePage> {
             if (_isLoading)
               const SliverFillRemaining(
                 hasScrollBody: false,
-                child: Center(
-                  child: CircularProgressIndicator(color: inkBlack),
-                ),
+                child: Center(child: CircularProgressIndicator()),
               )
             else if (visibleItems.isEmpty)
               const SliverFillRemaining(
@@ -723,7 +660,7 @@ class _WardrobePageState extends State<WardrobePage> {
                 child: Center(
                   child: Text(
                     'Belum ada pakaian di kategori ini.',
-                    style: TextStyle(color: mutedText, fontSize: 14),
+                    style: TextStyle(color: WiseFitStyle.soft, fontSize: 14),
                   ),
                 ),
               )
@@ -778,11 +715,6 @@ class _WardrobeGridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const Color inkBlack = Color(0xFF1C1B17);
-    const Color mutedText = Color(0xFF78756E);
-    const Color terracotta = Color(0xFFC27A62);
-    const Color lineBorder = Color(0xFFD8D2C5);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -791,8 +723,10 @@ class _WardrobeGridCard extends StatelessWidget {
             width: double.infinity,
             decoration: BoxDecoration(
               color: placeholderColor,
-              border: Border.all(color: lineBorder, width: 1),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: WiseFitStyle.line, width: 1),
             ),
+            clipBehavior: Clip.antiAlias,
             child: item.imageUrl.isNotEmpty
                 ? Image.network(
                     item.imageUrl,
@@ -807,11 +741,7 @@ class _WardrobeGridCard extends StatelessWidget {
           item.name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontFamily: 'Georgia',
-            fontSize: 20,
-            color: inkBlack,
-          ),
+          style: WiseFitStyle.display(20),
         ),
         const SizedBox(height: 2),
         Text(
@@ -820,7 +750,7 @@ class _WardrobeGridCard extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             fontSize: 12,
-            color: mutedText,
+            color: WiseFitStyle.soft,
           ),
         ),
         const SizedBox(height: 4),
@@ -829,7 +759,7 @@ class _WardrobeGridCard extends StatelessWidget {
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: terracotta,
+            color: WiseFitStyle.clay,
           ),
         ),
         const SizedBox(height: 8),
@@ -839,13 +769,8 @@ class _WardrobeGridCard extends StatelessWidget {
               child: OutlinedButton(
                 onPressed: onIncrementWear,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: inkBlack,
-                  side: const BorderSide(color: inkBlack, width: 0.8),
                   padding: const EdgeInsets.symmetric(vertical: 4),
-                  minimumSize: const Size(0, 30),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(999),
-                  ),
+                  minimumSize: const Size(0, 32),
                 ),
                 child: const Text('+ Pakai', style: TextStyle(fontSize: 11)),
               ),
@@ -853,17 +778,17 @@ class _WardrobeGridCard extends StatelessWidget {
             const SizedBox(width: 6),
             InkWell(
               onTap: onDelete,
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(6),
               child: Container(
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: lineBorder),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: WiseFitStyle.line),
                 ),
                 child: const Icon(
                   Icons.delete_outline,
-                  size: 15,
-                  color: mutedText,
+                  size: 16,
+                  color: WiseFitStyle.soft,
                 ),
               ),
             ),
