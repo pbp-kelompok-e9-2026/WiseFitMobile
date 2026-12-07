@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:flutter/services.dart';
-
 import '../../services/carbon_api.dart';
 import 'carbon_module_widgets.dart';
 import 'carbon_theme.dart';

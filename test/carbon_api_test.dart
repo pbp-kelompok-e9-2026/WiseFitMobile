@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import '../lib/services/carbon_api.dart';
-import '../lib/screens/carbon_footprint/carbon_format.dart';
+import 'package:wisefit_mobile/services/carbon_api.dart';
+import 'package:wisefit_mobile/screens/carbon_footprint/carbon_format.dart';
 
 http.Response _json(Object body, [int status = 200]) => http.Response(
       jsonEncode(body),

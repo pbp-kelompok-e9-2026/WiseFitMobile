@@ -195,8 +195,8 @@ class _CarbonEstimateFormPageState extends State<CarbonEstimateFormPage> {
       final result = await widget.api.preview({
         'category': category,
         'material': material,
-        if (weight != null) 'weight_kg': weight,
-        if (price != null) 'price': price,
+        'weight_kg': ?weight,
+        'price': ?price,
         'estimated_wears': wears,
       });
       if (!mounted || id != _previewId) return;
