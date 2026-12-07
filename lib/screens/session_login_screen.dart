@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../services/worth_to_buy_api.dart';
 import '../theme/wisefit_theme.dart';

@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 
 import 'dashboard_page.dart';
 import 'wardrobe_page.dart';
@@ -6,6 +7,7 @@ import 'lifecycle_page.dart';
 import 'garment_form_screen.dart';
 import 'worth_to_buy_screen.dart';
 import '../services/worth_to_buy_api.dart';
+import 'package:wisefit_mobile/screens/carbon_footprint/carbon_footprint_home_page.dart';
 
 class MainMenu extends StatefulWidget {
   const MainMenu({super.key, required this.api});
@@ -39,6 +41,9 @@ class _MainMenuState extends State<MainMenu> {
         break;
       case 'analysis_detail':
         page = WorthToBuyScreen(api: widget.api);
+        break;
+      case 'carbon':
+        page = const CarbonFootprintHomePage();
         break;
       default:
         return;
@@ -94,6 +99,11 @@ class _MainMenuState extends State<MainMenu> {
               leading: const Icon(Icons.insights_outlined),
               title: const Text('Riwayat analisis'),
               onTap: () => _onDrawerItemTapped('analysis_detail', context),
+            ),
+            ListTile(
+              leading: const Icon(Icons.eco_outlined),
+              title: const Text('Carbon Footprint'),
+              onTap: () => _onDrawerItemTapped('carbon', context),
             ),
           ],
         ),
