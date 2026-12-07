@@ -11,15 +11,19 @@ import 'package:wisefit_mobile/services/worth_to_buy_api.dart';
 import 'fixtures.dart';
 
 Future<void> visible(WidgetTester tester, Finder finder) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle();
   await tester.scrollUntilVisible(
     finder,
     200,
     scrollable: find
-        .descendant(
-          of: find.byType(ListView).last,
-          matching: find.byType(Scrollable),
+        .byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down &&
+              widget.restorationId != 'editable',
         )
-        .first,
+        .last,
     maxScrolls: 35,
   );
   await tester.pumpAndSettle();
@@ -49,56 +53,158 @@ void phoneSize(WidgetTester tester) {
 
 void main() {
   testWidgets(
-    'standalone opens module pages without login or network requests',
+    'shared login validates, reports errors, opens module and logs out',
     (tester) async {
       phoneSize(tester);
-      var requests = 0;
+      var calls = 0;
       final api = WorthToBuyApi(
-        client: MockClient((_) async {
-          requests++;
-          throw StateError('Standalone preview must not contact a server.');
+        client: MockClient((request) async {
+          calls++;
+          if (request.url.path == '/api/auth/login/') {
+            if ((jsonDecode(request.body) as Json)['password'] != 'correct') {
+              return http.Response(
+                jsonEncode({
+                  'success': false,
+                  'code': 'not_authenticated',
+                  'message': 'Username atau password salah.',
+                  'errors': null,
+                }),
+                401,
+              );
+            }
+            return http.Response(
+              jsonEncode({
+                'token': 'shared-token',
+                'user': {
+                  'id': 1,
+                  'username': 'Nafisah',
+                  'role': 'user',
+                  'can_open_analyzer': false,
+                },
+              }),
+              200,
+            );
+          }
+          expect(request.headers['Authorization'], 'Token shared-token');
+          if (request.url.path.endsWith('/options/')) {
+            return http.Response(jsonEncode(optionsData), 200);
+          }
+          if (request.url.path.endsWith('/logout/')) {
+            return http.Response('', 204);
+          }
+          return http.Response(
+            jsonEncode({'count': 0, 'next': null, 'results': []}),
+            200,
+          );
         }),
       );
       addTearDown(api.dispose);
       await tester.pumpWidget(MyApp(api: api));
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Pratinjau tampilan'), findsOneWidget);
-      expect(find.text('Masuk'), findsNothing);
-      await tester.tap(find.text('Analisis baru'));
+      expect(find.text('Daftar'), findsNothing);
+      await tester.tap(find.text('Masuk'));
       await tester.pumpAndSettle();
-      await fill(tester, 'clothing_name', 'Kemeja kuliah');
-      await choose(tester, 'category', 'Atasan');
-      await fill(tester, 'price', '300000');
-      await fill(tester, 'budget', '400000');
-      await choose(tester, 'existing_clothing', 'Belum ada');
-      await choose(tester, 'purpose', 'Kebutuhan rutin');
-      await fill(tester, 'expected_wears', '60');
-      await fill(tester, 'target_cpw', '10000');
-      await visible(tester, find.text('Simpan & lihat hasil'));
-      await tester.tap(find.text('Simpan & lihat hasil'));
-      await tester.pumpAndSettle();
-      expect(
-        find.text(
-          'Penyimpanan dan data server tersedia setelah sesi login bersama terhubung.',
-        ),
-        findsOneWidget,
+      expect(find.text('Isi username.'), findsOneWidget);
+      expect(calls, 0);
+      await tester.enterText(
+        find.byKey(const ValueKey('login-username')),
+        'Nafisah',
       );
-      expect(requests, 0);
-      await tester.pageBack();
+      await tester.enterText(
+        find.byKey(const ValueKey('login-password')),
+        'wrong',
+      );
+      await tester.tap(find.text('Masuk'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Pratinjau tampilan'));
+      expect(find.text('Username atau password salah.'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey('login-password')),
+        'correct',
+      );
+      await tester.tap(find.text('Masuk'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Tampilan Analyzer'));
+      expect(find.text('Halo, Nafisah'), findsOneWidget);
+      expect(api.user!.canAnalyze, isTrue);
+      expect(api.user!.canManageReferences, isFalse);
+      await tester.tap(find.byTooltip('Keluar'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Referensi baru'));
-      await tester.pumpAndSettle();
-      expect(find.text('Tambah referensi'), findsOneWidget);
-      expect(requests, 0);
+      expect(find.text('Masuk'), findsOneWidget);
+      expect(api.hasSession, isFalse);
       expect(tester.takeException(), isNull);
     },
   );
 
-  testWidgets('revoked shared session returns to module preview', (
+  test(
+    'shared role metadata, token restoration, and nested field errors',
+    () async {
+      final api = WorthToBuyApi(
+        sessionToken: 'valid-token',
+        client: MockClient((request) async {
+          expect(request.headers['Authorization'], 'Token valid-token');
+          if (request.url.path == '/api/auth/me/') {
+            return http.Response(
+              jsonEncode({
+                'id': 2,
+                'username': 'Analyzer',
+                'role': 'analyzer',
+                'can_open_analyzer': true,
+              }),
+              200,
+            );
+          }
+          return http.Response(
+            jsonEncode({
+              'success': false,
+              'code': 'validation_error',
+              'message': 'Data yang dikirim tidak valid.',
+              'errors': {
+                'price': ['Harga harus positif.'],
+              },
+            }),
+            400,
+          );
+        }),
+      );
+      addTearDown(api.dispose);
+      await api.restoreSession();
+      expect(api.user!.canAnalyze, isFalse);
+      expect(api.user!.canManageReferences, isTrue);
+      try {
+        await api.saveReference({'price': '0'});
+        fail('Expected field validation failure');
+      } on ApiException catch (error) {
+        expect(error.statusCode, 400);
+        expect(error.fields['price'], ['Harga harus positif.']);
+        expect(error.message, 'Data yang dikirim tidak valid.');
+      }
+      expect(api.hasSession, isTrue);
+    },
+  );
+
+  testWidgets(
+    'off-screen required fields are validated before calling the API',
+    (tester) async {
+      phoneSize(tester);
+      final api = FakeApi();
+      addTearDown(api.dispose);
+      await tester.pumpWidget(MyApp(api: api));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Analisis baru'));
+      await tester.pumpAndSettle();
+      await visible(tester, find.text('Simpan & lihat hasil'));
+      await tester.tap(find.text('Simpan & lihat hasil'));
+      await tester.pumpAndSettle();
+      expect(api.submitted, isNull);
+      expect(find.text('Wajib diisi.'), findsWidgets);
+      expect(
+        tester.getRect(find.byKey(const ValueKey('clothing_name'))).top,
+        lessThan(400),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('revoked shared session returns to the shared login form', (
     tester,
   ) async {
     phoneSize(tester);
@@ -135,7 +241,7 @@ void main() {
     await visible(tester, find.text('Perbarui estimasi karbon'));
     await tester.tap(find.text('Perbarui estimasi karbon'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Pratinjau tampilan'), findsOneWidget);
+    expect(find.text('Masuk'), findsOneWidget);
     expect(find.text('Hasil analisis'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -243,6 +349,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Katalog'));
     await tester.pumpAndSettle();
+    await visible(tester, find.text('Kemeja referensi'));
     await tester.tap(find.text('Kemeja referensi'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Gunakan untuk analisis'));
@@ -275,11 +382,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Analisis baru'), findsNothing);
     expect(find.text('Riwayat'), findsNothing);
+    await visible(tester, find.byType(PopupMenuButton<String>));
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tarik dari katalog'));
     await tester.pumpAndSettle();
     expect(api.published, isFalse);
+    await visible(tester, find.text('Kemeja referensi'));
     await tester.tap(find.text('Kemeja referensi'));
     await tester.pumpAndSettle();
     await fill(tester, 'clothing_name', 'Kemeja diperbarui');
