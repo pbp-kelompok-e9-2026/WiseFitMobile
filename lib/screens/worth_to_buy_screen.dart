@@ -9,6 +9,8 @@ import 'analysis_detail_screen.dart';
 import 'garment_form_screen.dart';
 import 'carbon_footprint/carbon_footprint_home_page.dart';
 
+enum AccountAction { signOut }
+
 class WorthToBuyScreen extends StatefulWidget {
   const WorthToBuyScreen({super.key, required this.api});
   final WorthToBuyApi api;
@@ -176,90 +178,173 @@ class _WorthToBuyScreenState extends State<WorthToBuyScreen> {
     );
   }
 
+  Future<void> signOut() async {
+    setState(() => busy = true);
+    try {
+      await widget.api.signOut();
+    } on ApiException catch (error) {
+      if (mounted) showMessage(context, error.message);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  void selectTab(int index) {
+    setState(() {
+      tab = index;
+      page = 1;
+      query = '';
+      category = '';
+      status = '';
+      search.clear();
+      future = fetch();
+    });
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
+    backgroundColor: history ? WiseFitStyle.deep : WiseFitStyle.paper,
     appBar: AppBar(
-      title: const Text('Worth to Buy'),
+      backgroundColor: history ? WiseFitStyle.deep : WiseFitStyle.paper,
+      title: const Text('WORTH TO BUY'),
+      leading: Builder(
+        builder: (context) => IconButton(
+          tooltip: 'Menu Modul 2',
+          icon: const Icon(Icons.menu, size: 18),
+          onPressed: () => Scaffold.of(context).openDrawer(),
+        ),
+      ),
       actions: [
-        IconButton(
-          tooltip: 'Carbon Footprint',
-          icon: const Icon(Icons.eco_outlined),
-          onPressed: () {
-            Navigator.push<void>(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) => const CarbonFootprintHomePage(),
-              ),
-            );
-          },
+        if (widget.api.user!.canAnalyze)
+          IconButton(
+            tooltip: 'Cari referensi',
+            icon: const Icon(Icons.search, size: 18),
+            onPressed: busy ? null : () => selectTab(tabs.indexOf('Katalog')),
+          ),
+        PopupMenuButton<AccountAction>(
+          tooltip: 'Akun',
+          enabled: !busy,
+          onSelected: (_) => signOut(),
+          itemBuilder: (_) => [
+            PopupMenuItem<AccountAction>(
+              enabled: false,
+              child: Text(widget.api.user!.username),
+            ),
+            const PopupMenuItem(
+              value: AccountAction.signOut,
+              child: Text('Keluar'),
+            ),
+          ],
+          icon: CircleAvatar(
+            radius: 12,
+            backgroundColor: WiseFitStyle.blush,
+            child: Text(
+              widget.api.user!.username.characters.first.toUpperCase(),
+              style: const TextStyle(fontSize: 10, color: WiseFitStyle.ink),
+            ),
+          ),
         ),
-        IconButton(
-          tooltip: 'Keluar',
-          icon: const Icon(Icons.logout),
-          onPressed: busy
-              ? null
-              : () async {
-                  setState(() {
-                    busy = true;
-                  });
-                  try {
-                    await widget.api.signOut();
-                  } on ApiException catch (error) {
-                    if (context.mounted) showMessage(context, error.message);
-                  } finally {
-                    if (mounted) {
-                      setState(() {
-                        busy = false;
-                      });
-                    }
-                  }
-                },
-        ),
+        const SizedBox(width: 8),
       ],
+    ),
+    drawer: Drawer(
+      backgroundColor: WiseFitStyle.ink,
+      width: 280,
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                'WiseFit',
+                style: WiseFitStyle.display(30)
+                    .copyWith(color: WiseFitStyle.paper),
+              ),
+            ),
+            for (var index = 0; index < tabs.length; index++)
+              ListTile(
+                selected: tab == index,
+                selectedTileColor: Colors.white12,
+                textColor: WiseFitStyle.paper,
+                selectedColor: WiseFitStyle.paper,
+                title: Text(tabs[index]),
+                onTap: () {
+                  Navigator.pop(context);
+                  selectTab(index);
+                },
+              ),
+            ListTile(
+              textColor: WiseFitStyle.paper,
+              title: const Text('Carbon Footprint'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push<void>(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CarbonFootprintHomePage(),
+                  ),
+                );
+              },
+            ),
+            const Spacer(),
+            const Divider(color: Colors.white24),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                widget.api.user!.username,
+                style: const TextStyle(color: WiseFitStyle.paper),
+              ),
+            ),
+          ],
+        ),
+      ),
     ),
     bottomNavigationBar: tabs.length < 2
         ? null
-        : NavigationBar(
-            selectedIndex: tab,
-            onDestinationSelected: busy
-                ? null
-                : (index) {
-                    setState(() {
-                      tab = index;
-                      page = 1;
-                      query = '';
-                      category = '';
-                      status = '';
-                      search.clear();
-                      future = fetch();
-                    });
-                  },
-            destinations: tabs
-                .map(
-                  (label) => NavigationDestination(
-                    icon: Icon(
-                      label == 'Riwayat'
-                          ? Icons.history
-                          : label == 'Katalog'
-                          ? Icons.checkroom
-                          : Icons.inventory_2_outlined,
+        : SafeArea(
+            top: false,
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: WiseFitStyle.line)),
+              ),
+              child: Row(
+                children: [
+                  for (var index = 0; index < tabs.length; index++)
+                    Expanded(
+                      child: TextButton(
+                        onPressed: busy ? null : () => selectTab(index),
+                        child: Text(
+                          tabs[index],
+                          style: TextStyle(
+                            color: tab == index
+                                ? WiseFitStyle.ink
+                                : WiseFitStyle.soft,
+                            fontWeight: tab == index
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                            decoration: tab == index
+                                ? TextDecoration.underline
+                                : null,
+                          ),
+                        ),
+                      ),
                     ),
-                    label: label,
-                  ),
-                )
-                .toList(),
+                ],
+              ),
+            ),
           ),
-    floatingActionButton: history || workspace
+    floatingActionButton: workspace
         ? FloatingActionButton.extended(
             onPressed: busy ? null : () => openForm(),
             icon: const Icon(Icons.add),
-            label: Text(workspace ? 'Referensi baru' : 'Analisis baru'),
+            label: const Text('Referensi baru'),
           )
         : null,
     body: SafeArea(
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
+          constraints: const BoxConstraints(maxWidth: 600),
           child: Column(
             children: [
               Expanded(
@@ -293,60 +378,46 @@ class _WorthToBuyScreenState extends State<WorthToBuyScreen> {
                         padding: const EdgeInsets.fromLTRB(24, 8, 24, 100),
                         children: [
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(0, 8, 0, 24),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Text(
-                                  'Halo, ${widget.api.user!.username}',
-                                  style: Theme.of(context).textTheme.labelLarge,
-                                ),
-                                const SizedBox(height: 8),
-                                EditorialHeading(
-                                  first: workspace
-                                      ? 'Data yang rapi.'
-                                      : history
-                                      ? 'Lebih yakin membeli.'
-                                      : 'Mulai dari referensi.',
-                                  second: workspace
-                                      ? 'Pilihan yang lebih berarti.'
-                                      : history
-                                      ? 'Lebih sering memakai.'
-                                      : 'Sesuaikan untuk dirimu.',
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  workspace
-                                      ? 'Kelola draft dan terbitkan referensi ke katalog.'
-                                      : history
-                                      ? 'Lihat kembali biaya per pakai dan keputusanmu.'
-                                      : 'Gunakan referensi untuk memulai analisis pribadi.',
-                                ),
-                                if (!history) ...[
-                                  const SizedBox(height: 16),
-                                  TextField(
-                                    controller: search,
-                                    decoration: InputDecoration(
-                                      labelText:
-                                          'Cari pakaian, merek, atau sumber',
-                                      suffixIcon: IconButton(
-                                        tooltip: 'Cari',
-                                        icon: const Icon(Icons.search),
-                                        onPressed: () {
-                                          query = search.text.trim();
-                                          reload(reset: true);
-                                        },
-                                      ),
-                                    ),
-                                    onSubmitted: (value) {
-                                      query = value.trim();
-                                      reload(reset: true);
-                                    },
-                                  ),
-                                ],
-                              ],
+                            padding: const EdgeInsets.only(top: 12, bottom: 24),
+                            child: ModuleIntro(
+                              label: workspace
+                                  ? '02 — Referensi Analyzer'
+                                  : history
+                                  ? '02 — Analyze'
+                                  : '02 — Discover',
+                              title: workspace
+                                  ? 'Referensi untuk pilihan lebih bijak.'
+                                  : history
+                                  ? "The price isn't the whole story."
+                                  : 'Fashion worth discovering.',
+                              description: workspace
+                                  ? 'Kelola draft dan terbitkan referensi ke katalog.'
+                                  : history
+                                  ? 'WiseFit turns a potential purchase into a clearer decision.'
+                                  : 'Gunakan referensi untuk memulai analisis pribadi.',
                             ),
                           ),
+                          if (!history) ...[
+                            TextField(
+                              controller: search,
+                              decoration: InputDecoration(
+                                labelText: 'Cari pakaian, merek, atau sumber',
+                                suffixIcon: IconButton(
+                                  tooltip: 'Cari',
+                                  icon: const Icon(Icons.search, size: 18),
+                                  onPressed: () {
+                                    query = search.text.trim();
+                                    reload(reset: true);
+                                  },
+                                ),
+                              ),
+                              onSubmitted: (value) {
+                                query = value.trim();
+                                reload(reset: true);
+                              },
+                            ),
+                            const SizedBox(height: 16),
+                          ],
                           if (!history) ...[
                             DropdownButtonFormField<String>(
                               key: ValueKey('category-$tab-$category'),
@@ -396,11 +467,13 @@ class _WorthToBuyScreenState extends State<WorthToBuyScreen> {
                               ),
                             const SizedBox(height: 16),
                           ],
-                          Text(
-                            '${result.count} ${history ? 'analisis' : 'referensi'}',
-                            style: Theme.of(context).textTheme.labelLarge,
-                          ),
-                          const SizedBox(height: 12),
+                          if (!history) ...[
+                            Text(
+                              '${result.count} referensi',
+                              style: Theme.of(context).textTheme.labelLarge,
+                            ),
+                            const SizedBox(height: 12),
+                          ],
                           if (result.items.isEmpty)
                             Padding(
                               padding: const EdgeInsets.symmetric(vertical: 48),
@@ -425,51 +498,59 @@ class _WorthToBuyScreenState extends State<WorthToBuyScreen> {
                             ),
                           for (final item in result.items)
                             if (item is PurchaseAnalysis)
-                              Card(
-                                child: ListTile(
-                                  contentPadding: const EdgeInsets.all(16),
-                                  leading: GarmentMark(
-                                    name: item.name,
-                                    alternate: result.items.indexOf(item).isOdd,
-                                  ),
-                                  title: Text(
-                                    item.name,
-                                    style: WiseFitStyle.display(24),
-                                  ),
-                                  subtitle: Padding(
-                                    padding: const EdgeInsets.only(top: 8),
-                                    child: Text(
-                                      '${item.category}\n${rupiah(item.result.costPerWear)} / pakai\n${item.decisionLabel}',
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 20),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    AnalysisSummary(
+                                      item: item,
+                                      onTap: () async {
+                                        await Navigator.push<void>(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                AnalysisDetailScreen(
+                                                  api: widget.api,
+                                                  initial: item,
+                                                ),
+                                          ),
+                                        );
+                                        if (mounted) reload();
+                                      },
                                     ),
-                                  ),
-                                  trailing: Text(
-                                    '${item.result.score}/100',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium,
-                                  ),
-                                  onTap: () async {
-                                    await Navigator.push<void>(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => AnalysisDetailScreen(
-                                          api: widget.api,
-                                          initial: item,
+                                    if (item == result.items.first)
+                                      Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: TextButton.icon(
+                                          onPressed: busy
+                                              ? null
+                                              : () => openForm(),
+                                          iconAlignment: IconAlignment.end,
+                                          icon: const Icon(
+                                            Icons.arrow_forward,
+                                            size: 18,
+                                          ),
+                                          style: TextButton.styleFrom(
+                                            padding: EdgeInsets.zero,
+                                          ),
+                                          label: const Text(
+                                            'Analisis baru',
+                                            style: TextStyle(
+                                              decoration:
+                                                  TextDecoration.underline,
+                                            ),
+                                          ),
                                         ),
                                       ),
-                                    );
-                                    if (mounted) reload();
-                                  },
+                                  ],
                                 ),
                               )
                             else if (item is ClothingReference)
                               Card(
                                 child: ListTile(
                                   contentPadding: const EdgeInsets.all(16),
-                                  leading: GarmentMark(
-                                    name: item.name,
-                                    alternate: result.items.indexOf(item).isOdd,
-                                  ),
                                   title: Text(
                                     item.name,
                                     style: WiseFitStyle.display(24),
@@ -510,6 +591,31 @@ class _WorthToBuyScreenState extends State<WorthToBuyScreen> {
                                       : const Icon(Icons.arrow_forward),
                                 ),
                               ),
+                          if (history && result.items.isEmpty)
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: TextButton.icon(
+                                onPressed: busy ? null : () => openForm(),
+                                iconAlignment: IconAlignment.end,
+                                icon: const Icon(Icons.arrow_forward, size: 18),
+                                style: TextButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                ),
+                                label: const Text(
+                                  'Analisis baru',
+                                  style: TextStyle(
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          if (history && result.count > 0)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: EditorialLabel(
+                                '${result.count} analisis pribadi',
+                              ),
+                            ),
                           if (result.count > 0)
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,

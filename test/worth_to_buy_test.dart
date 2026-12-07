@@ -52,6 +52,34 @@ void phoneSize(WidgetTester tester) {
 }
 
 void main() {
+  for (final language in ['id', 'en', 'fr']) {
+    testWidgets(
+      'login fields provide Material localizations for $language browsers',
+      (tester) async {
+        tester.binding.platformDispatcher.localesTestValue = [Locale(language)];
+        addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
+        final api = WorthToBuyApi(
+          client: MockClient((_) async => http.Response('{}', 500)),
+        );
+        addTearDown(api.dispose);
+        await tester.pumpWidget(MyApp(api: api));
+        await tester.pumpAndSettle();
+        final field = find.byKey(const ValueKey('login-username'));
+        final context = tester.element(field);
+        expect(
+          Localizations.localeOf(context).languageCode,
+          language == 'en' ? 'en' : 'id',
+        );
+        expect(MaterialLocalizations.of(context).pasteButtonLabel, isNotEmpty);
+        await tester.tap(field);
+        await tester.enterText(field, 'Nafisah');
+        await tester.tap(find.byTooltip('Tampilkan password'));
+        await tester.pumpAndSettle();
+        expect(find.byTooltip('Sembunyikan password'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
   testWidgets(
     'shared login validates, reports errors, opens module and logs out',
     (tester) async {
@@ -101,6 +129,7 @@ void main() {
       addTearDown(api.dispose);
       await tester.pumpWidget(MyApp(api: api));
       await tester.pumpAndSettle();
+      final materialAppElement = tester.element(find.byType(MaterialApp));
       expect(find.text('Daftar'), findsNothing);
       await tester.tap(find.text('Masuk'));
       await tester.pumpAndSettle();
@@ -123,12 +152,22 @@ void main() {
       );
       await tester.tap(find.text('Masuk'));
       await tester.pumpAndSettle();
-      expect(find.text('Halo, Nafisah'), findsOneWidget);
+      expect(find.text("The price isn't the whole story."), findsOneWidget);
+      expect(
+        tester.element(find.byType(MaterialApp)),
+        same(materialAppElement),
+      );
       expect(api.user!.canAnalyze, isTrue);
       expect(api.user!.canManageReferences, isFalse);
-      await tester.tap(find.byTooltip('Keluar'));
+      await tester.tap(find.byTooltip('Akun'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Keluar'));
       await tester.pumpAndSettle();
       expect(find.text('Masuk'), findsOneWidget);
+      expect(
+        tester.element(find.byType(MaterialApp)),
+        same(materialAppElement),
+      );
       expect(api.hasSession, isFalse);
       expect(tester.takeException(), isNull);
     },
@@ -242,7 +281,7 @@ void main() {
     await tester.tap(find.text('Perbarui estimasi karbon'));
     await tester.pumpAndSettle();
     expect(find.text('Masuk'), findsOneWidget);
-    expect(find.text('Hasil analisis'), findsNothing);
+    expect(find.text('HASIL ANALISIS'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

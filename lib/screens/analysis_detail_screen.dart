@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-
 import '../models/worth_to_buy.dart';
 import '../services/worth_to_buy_api.dart';
 import '../widgets/feedback.dart';
 import '../widgets/module_design.dart';
+import '../theme/wisefit_theme.dart';
 import 'garment_form_screen.dart';
 
 class AnalysisDetailScreen extends StatefulWidget {
@@ -142,8 +142,9 @@ class _AnalysisDetailScreenState extends State<AnalysisDetailScreen> {
     return PopScope(
       canPop: !busy,
       child: Scaffold(
+        backgroundColor: WiseFitStyle.deep,
         appBar: AppBar(
-          title: const Text('Hasil analisis'),
+          title: const Text('HASIL ANALISIS'),
           actions: [
             IconButton(
               tooltip: 'Edit analisis',
@@ -163,15 +164,9 @@ class _AnalysisDetailScreenState extends State<AnalysisDetailScreen> {
             child: ListView(
               padding: const EdgeInsets.all(24),
               children: [
-                Text(
-                  item.category.toUpperCase(),
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  item.name,
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
+                const ModuleIntro(),
+                const SizedBox(height: 24),
+                AnalysisSummary(item: item),
                 const SizedBox(height: 24),
                 AnalysisVerdict(result: result),
                 heading('Rencana pemakaian'),
