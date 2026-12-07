@@ -4,8 +4,11 @@ class ApiUser {
   ApiUser.fromJson(Json data)
     : id = data['id'] as int,
       username = data['username'] as String,
-      canAnalyze = data['can_analyze'] as bool,
-      canManageReferences = data['can_manage_references'] as bool;
+      canAnalyze = data['can_analyze'] as bool? ?? data['role'] != 'analyzer',
+      canManageReferences =
+          data['can_manage_references'] as bool? ??
+          data['can_open_analyzer'] == true ||
+              {'analyzer', 'superuser', 'admin'}.contains(data['role']);
   final int id;
   final String username;
   final bool canAnalyze;

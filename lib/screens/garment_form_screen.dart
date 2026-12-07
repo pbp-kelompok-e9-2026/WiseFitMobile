@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/worth_to_buy.dart';
 import '../services/worth_to_buy_api.dart';
 import '../widgets/feedback.dart';
+import '../theme/wisefit_theme.dart';
 
 class GarmentFormScreen extends StatefulWidget {
   const GarmentFormScreen({
@@ -186,7 +187,15 @@ class _GarmentFormScreenState extends State<GarmentFormScreen> {
       errors = {};
       error = null;
     });
-    if (!form.currentState!.validate()) return;
+    final invalid = form.currentState!.validateGranularly();
+    if (invalid.isNotEmpty) {
+      await Scrollable.ensureVisible(
+        invalid.first.context,
+        alignment: .1,
+        duration: const Duration(milliseconds: 250),
+      );
+      return;
+    }
     final fields = widget.reference ? referenceFields : analysisFields;
     final payload = <String, dynamic>{};
     for (final name in fields) {
@@ -236,7 +245,18 @@ class _GarmentFormScreenState extends State<GarmentFormScreen> {
 
   Widget section(String title) => Padding(
     padding: const EdgeInsets.only(top: 12, bottom: 20),
-    child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Divider(),
+        const SizedBox(height: 12),
+        Text(
+          title,
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(color: WiseFitStyle.ink),
+        ),
+      ],
+    ),
   );
 
   @override
@@ -270,79 +290,85 @@ class _GarmentFormScreenState extends State<GarmentFormScreen> {
               constraints: const BoxConstraints(maxWidth: 640),
               child: Form(
                 key: form,
-                child: ListView(
+                child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
-                  children: [
-                    Text(
-                      widget.reference
-                          ? 'Bagikan referensi untuk pilihan yang lebih bijak.'
-                          : 'Pertimbangkan pakaian baru sebelum membelinya.',
-                    ),
-                    section('01 / Pakaian incaran'),
-                    field('clothing_name'),
-                    select('category', choices['categories']),
-                    field('brand'),
-                    field('product_url'),
-                    field('price'),
-                    if (!widget.reference) ...[
-                      section('02 / Kebutuhan & rencana'),
-                      field('budget'),
-                      select('existing_clothing', choices['existing_clothing']),
-                      select('purpose', choices['purposes']),
-                      field('expected_wears'),
-                      field('target_cpw'),
-                      field('wears_per_month'),
-                    ],
-                    section('03 / Estimasi karbon'),
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 16),
-                      child: Text(
-                        'Isi bahan dan berat bersama, atau kosongkan keduanya.',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        widget.reference
+                            ? 'Bagikan referensi untuk pilihan yang lebih bijak.'
+                            : 'Pertimbangkan pakaian baru sebelum membelinya.',
                       ),
-                    ),
-                    select('material', choices['materials']),
-                    field('weight_kg'),
-                    if (widget.reference) ...[
-                      section('04 / Sumber & publikasi'),
-                      field('source_name'),
-                      field('notes'),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text('Terbitkan ke katalog'),
-                        subtitle: const Text(
-                          'Referensi draft hanya terlihat oleh Analyzer.',
+                      section('01 / Pakaian incaran'),
+                      field('clothing_name'),
+                      select('category', choices['categories']),
+                      field('brand'),
+                      field('product_url'),
+                      field('price'),
+                      if (!widget.reference) ...[
+                        section('02 / Kebutuhan & rencana'),
+                        field('budget'),
+                        select(
+                          'existing_clothing',
+                          choices['existing_clothing'],
                         ),
-                        value: values['is_published'] == true,
-                        onChanged: busy
-                            ? null
-                            : (value) => setState(() {
-                                values['is_published'] = value;
-                              }),
-                      ),
-                    ],
-                    if (error != null)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        select('purpose', choices['purposes']),
+                        field('expected_wears'),
+                        field('target_cpw'),
+                        field('wears_per_month'),
+                      ],
+                      section('03 / Estimasi karbon'),
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 16),
                         child: Text(
-                          '${error!}${errors['__all__'] == null ? '' : '\n${errors['__all__']}'}',
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
+                          'Isi bahan dan berat bersama, atau kosongkan keduanya.',
+                        ),
+                      ),
+                      select('material', choices['materials']),
+                      field('weight_kg'),
+                      if (widget.reference) ...[
+                        section('04 / Sumber & publikasi'),
+                        field('source_name'),
+                        field('notes'),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Terbitkan ke katalog'),
+                          subtitle: const Text(
+                            'Referensi draft hanya terlihat oleh Analyzer.',
+                          ),
+                          value: values['is_published'] == true,
+                          onChanged: busy
+                              ? null
+                              : (value) => setState(() {
+                                  values['is_published'] = value;
+                                }),
+                        ),
+                      ],
+                      if (error != null)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          child: Text(
+                            '${error!}${errors['__all__'] == null ? '' : '\n${errors['__all__']}'}',
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
                           ),
                         ),
+                      const SizedBox(height: 20),
+                      FilledButton(
+                        onPressed: busy ? null : save,
+                        child: Text(
+                          busy
+                              ? 'Menyimpan…'
+                              : widget.reference
+                              ? 'Simpan referensi'
+                              : 'Simpan & lihat hasil',
+                        ),
                       ),
-                    const SizedBox(height: 20),
-                    FilledButton(
-                      onPressed: busy ? null : save,
-                      child: Text(
-                        busy
-                            ? 'Menyimpan…'
-                            : widget.reference
-                            ? 'Simpan referensi'
-                            : 'Simpan & lihat hasil',
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                  ],
+                      const SizedBox(height: 24),
+                    ],
+                  ),
                 ),
               ),
             ),
