@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:wisefit_mobile/models/lifecycle.dart';
 import 'package:wisefit_mobile/screens/lifecycle/lifecycle_theme.dart';

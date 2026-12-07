@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-
 import 'package:wisefit_mobile/models/lifecycle.dart';
 import 'package:wisefit_mobile/screens/lifecycle/lifecycle_form_sheet.dart';
 import 'package:wisefit_mobile/screens/lifecycle/lifecycle_login_view.dart';
