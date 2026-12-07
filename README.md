@@ -251,3 +251,7 @@ Jika API memakai pagination, daftar ada di `data['results']`.
 | Emulator Android tidak bisa terhubung | Memakai `localhost` | Pakai `10.0.2.2` |
 | Error saat parsing JSON | Model Dart tidak cocok dengan JSON | Cocokkan nama field dan tipe, periksa pagination |
 | Karakter rusak (misalnya `Ã©`) | Decode tanpa UTF-8 | Pakai `utf8.decode(res.bodyBytes)` |
+
+## Dokumentasi Modul 2
+
+Panduan fitur, endpoint, aturan akses, integrasi, dan pengujian Worth to Buy tersedia di [Dokumentasi Modul 2](https://github.com/pbp-kelompok-e9-2026/WearWise/blob/Modul-2/docs/modul-2.md).

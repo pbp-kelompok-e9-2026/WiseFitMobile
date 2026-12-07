@@ -1,13 +1,15 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:wisefit_mobile/screens/dashboard_page.dart';
-import 'package:wisefit_mobile/screens/wardrobe_page.dart';
-import 'package:wisefit_mobile/screens/lifecycle_page.dart';
-import 'package:wisefit_mobile/screens/garment_form_screen.dart';
-import 'package:wisefit_mobile/screens/worth_to_buy_screen.dart';
-import 'package:wisefit_mobile/screens/analysis_detail_screen.dart';
+import 'package:flutter/material.dart';
+
+import 'dashboard_page.dart';
+import 'wardrobe_page.dart';
+import 'lifecycle_page.dart';
+import 'garment_form_screen.dart';
+import 'worth_to_buy_screen.dart';
+import '../services/worth_to_buy_api.dart';
 
 class MainMenu extends StatefulWidget {
-  const MainMenu({super.key});
+  const MainMenu({super.key, required this.api});
+  final WorthToBuyApi api;
 
   @override
   State<MainMenu> createState() => _MainMenuState();
@@ -30,22 +32,19 @@ class _MainMenuState extends State<MainMenu> {
     Widget page;
     switch (routeName) {
       case 'garment_form':
-        page = const GarmentFormScreen();
+        page = GarmentFormScreen(api: widget.api);
         break;
       case 'worth_to_buy':
-        page = const WorthToBuyScreen();
+        page = WorthToBuyScreen(api: widget.api);
         break;
       case 'analysis_detail':
-        page = const AnalysisDetailScreen();
+        page = WorthToBuyScreen(api: widget.api);
         break;
       default:
         return;
     }
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => page),
-    );
+    Navigator.push(context, MaterialPageRoute(builder: (context) => page));
   }
 
   @override
@@ -73,9 +72,10 @@ class _MainMenuState extends State<MainMenu> {
                   Text(
                     'Menu Tambahan',
                     style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold),
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -92,7 +92,7 @@ class _MainMenuState extends State<MainMenu> {
             ),
             ListTile(
               leading: const Icon(Icons.insights_outlined),
-              title: const Text('Analysis Detail'),
+              title: const Text('Riwayat analisis'),
               onTap: () => _onDrawerItemTapped('analysis_detail', context),
             ),
           ],
@@ -100,7 +100,7 @@ class _MainMenuState extends State<MainMenu> {
       ),
       // Body berubah sesuai tab yang dipilih
       body: _pages[_selectedIndex],
-      
+
       // Navigasi bawah
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,

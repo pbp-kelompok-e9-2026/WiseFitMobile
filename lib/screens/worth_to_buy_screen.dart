@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../models/worth_to_buy.dart';
 import '../services/worth_to_buy_api.dart';
 import '../widgets/feedback.dart';
+import '../widgets/module_design.dart';
+import '../theme/wisefit_theme.dart';
 import 'analysis_detail_screen.dart';
 import 'garment_form_screen.dart';
 import 'carbon_footprint/carbon_footprint_home_page.dart';
@@ -19,13 +21,12 @@ class _WorthToBuyScreenState extends State<WorthToBuyScreen> {
   int tab = 0, page = 1;
   String query = '', category = '', status = '';
   bool busy = false;
-  bool previewAnalyzer = false;
   FormOptions? options;
   late Future<ResultPage<dynamic>> future;
   List<String> get tabs => [
-    if (widget.api.user?.canAnalyze ?? !previewAnalyzer) 'Riwayat',
-    if (widget.api.user?.canAnalyze ?? !previewAnalyzer) 'Katalog',
-    if (widget.api.user?.canManageReferences ?? previewAnalyzer) 'Referensi',
+    if (widget.api.user!.canAnalyze) 'Riwayat',
+    if (widget.api.user!.canAnalyze) 'Katalog',
+    if (widget.api.user!.canManageReferences) 'Referensi',
   ];
   bool get history => tabs[tab] == 'Riwayat';
   bool get workspace => tabs[tab] == 'Referensi';
@@ -43,9 +44,6 @@ class _WorthToBuyScreenState extends State<WorthToBuyScreen> {
 
   Future<ResultPage<dynamic>> fetch() async {
     options ??= await widget.api.options();
-    if (!widget.api.hasSession) {
-      return const ResultPage(items: [], count: 0, hasNext: false);
-    }
     if (history) return widget.api.analyses(page);
     return widget.api.references(
       workspace: workspace,
@@ -195,24 +193,28 @@ class _WorthToBuyScreenState extends State<WorthToBuyScreen> {
             );
           },
         ),
-        if (!widget.api.hasSession)
-          PopupMenuButton<bool>(
-            tooltip: 'Pratinjau tampilan',
-            onSelected: (analyzer) => setState(() {
-              previewAnalyzer = analyzer;
-              tab = 0;
-              page = 1;
-              category = '';
-              status = '';
-              query = '';
-              search.clear();
-              future = fetch();
-            }),
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: false, child: Text('Tampilan User')),
-              PopupMenuItem(value: true, child: Text('Tampilan Analyzer')),
-            ],
-          ),
+        IconButton(
+          tooltip: 'Keluar',
+          icon: const Icon(Icons.logout),
+          onPressed: busy
+              ? null
+              : () async {
+                  setState(() {
+                    busy = true;
+                  });
+                  try {
+                    await widget.api.signOut();
+                  } on ApiException catch (error) {
+                    if (context.mounted) showMessage(context, error.message);
+                  } finally {
+                    if (mounted) {
+                      setState(() {
+                        busy = false;
+                      });
+                    }
+                  }
+                },
+        ),
       ],
     ),
     bottomNavigationBar: tabs.length < 2
@@ -260,64 +262,6 @@ class _WorthToBuyScreenState extends State<WorthToBuyScreen> {
           constraints: const BoxConstraints(maxWidth: 760),
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      widget.api.hasSession
-                          ? 'Halo, ${widget.api.user!.username}'
-                          : 'Worth to buy analyzer',
-                      style: Theme.of(context).textTheme.labelLarge,
-                    ),
-                    const SizedBox(height: 8),
-                    if (!widget.api.hasSession) ...[
-                      const Text(
-                        'Data server dan penyimpanan menunggu integrasi login bersama.',
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                    Text(
-                      workspace
-                          ? 'Referensi pakaian'
-                          : history
-                          ? 'Belanja dengan pertimbangan.'
-                          : 'Temukan referensi pilihan.',
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      workspace
-                          ? 'Kelola draft dan terbitkan referensi ke katalog.'
-                          : history
-                          ? 'Lihat kembali biaya per pakai dan keputusanmu.'
-                          : 'Gunakan referensi untuk memulai analisis pribadi.',
-                    ),
-                    if (!history) ...[
-                      const SizedBox(height: 16),
-                      TextField(
-                        controller: search,
-                        decoration: InputDecoration(
-                          labelText: 'Cari pakaian, merek, atau sumber',
-                          suffixIcon: IconButton(
-                            tooltip: 'Cari',
-                            icon: const Icon(Icons.search),
-                            onPressed: () {
-                              query = search.text.trim();
-                              reload(reset: true);
-                            },
-                          ),
-                        ),
-                        onSubmitted: (value) {
-                          query = value.trim();
-                          reload(reset: true);
-                        },
-                      ),
-                    ],
-                  ],
-                ),
-              ),
               Expanded(
                 child: FutureBuilder<ResultPage<dynamic>>(
                   future: future,
@@ -348,6 +292,61 @@ class _WorthToBuyScreenState extends State<WorthToBuyScreen> {
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.fromLTRB(24, 8, 24, 100),
                         children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(0, 8, 0, 24),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  'Halo, ${widget.api.user!.username}',
+                                  style: Theme.of(context).textTheme.labelLarge,
+                                ),
+                                const SizedBox(height: 8),
+                                EditorialHeading(
+                                  first: workspace
+                                      ? 'Data yang rapi.'
+                                      : history
+                                      ? 'Lebih yakin membeli.'
+                                      : 'Mulai dari referensi.',
+                                  second: workspace
+                                      ? 'Pilihan yang lebih berarti.'
+                                      : history
+                                      ? 'Lebih sering memakai.'
+                                      : 'Sesuaikan untuk dirimu.',
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  workspace
+                                      ? 'Kelola draft dan terbitkan referensi ke katalog.'
+                                      : history
+                                      ? 'Lihat kembali biaya per pakai dan keputusanmu.'
+                                      : 'Gunakan referensi untuk memulai analisis pribadi.',
+                                ),
+                                if (!history) ...[
+                                  const SizedBox(height: 16),
+                                  TextField(
+                                    controller: search,
+                                    decoration: InputDecoration(
+                                      labelText:
+                                          'Cari pakaian, merek, atau sumber',
+                                      suffixIcon: IconButton(
+                                        tooltip: 'Cari',
+                                        icon: const Icon(Icons.search),
+                                        onPressed: () {
+                                          query = search.text.trim();
+                                          reload(reset: true);
+                                        },
+                                      ),
+                                    ),
+                                    onSubmitted: (value) {
+                                      query = value.trim();
+                                      reload(reset: true);
+                                    },
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
                           if (!history) ...[
                             DropdownButtonFormField<String>(
                               key: ValueKey('category-$tab-$category'),
@@ -413,9 +412,7 @@ class _WorthToBuyScreenState extends State<WorthToBuyScreen> {
                                   ),
                                   const SizedBox(height: 16),
                                   Text(
-                                    !widget.api.hasSession
-                                        ? 'Data server belum dimuat.'
-                                        : history
+                                    history
                                         ? 'Belum ada analisis.'
                                         : 'Belum ada referensi yang cocok.',
                                   ),
@@ -431,7 +428,14 @@ class _WorthToBuyScreenState extends State<WorthToBuyScreen> {
                               Card(
                                 child: ListTile(
                                   contentPadding: const EdgeInsets.all(16),
-                                  title: Text(item.name),
+                                  leading: GarmentMark(
+                                    name: item.name,
+                                    alternate: result.items.indexOf(item).isOdd,
+                                  ),
+                                  title: Text(
+                                    item.name,
+                                    style: WiseFitStyle.display(24),
+                                  ),
                                   subtitle: Padding(
                                     padding: const EdgeInsets.only(top: 8),
                                     child: Text(
@@ -462,7 +466,14 @@ class _WorthToBuyScreenState extends State<WorthToBuyScreen> {
                               Card(
                                 child: ListTile(
                                   contentPadding: const EdgeInsets.all(16),
-                                  title: Text(item.name),
+                                  leading: GarmentMark(
+                                    name: item.name,
+                                    alternate: result.items.indexOf(item).isOdd,
+                                  ),
+                                  title: Text(
+                                    item.name,
+                                    style: WiseFitStyle.display(24),
+                                  ),
                                   subtitle: Padding(
                                     padding: const EdgeInsets.only(top: 8),
                                     child: Text(
