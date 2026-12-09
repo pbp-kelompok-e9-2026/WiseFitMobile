@@ -355,7 +355,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Pilih pakaian dulu.'), findsOneWidget);
 
-      await tester.tap(find.text('Pilih pakaian'));
+      await tester.tap(find.byType(DropdownButtonFormField<String>).first);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Kemeja Linen').last);
       await tester.pumpAndSettle();
@@ -396,7 +396,7 @@ void main() {
       );
       await _pumpPage(tester, backend.api());
 
-      await tester.tap(find.text('Belum ditindaklanjuti'));
+      await tester.tap(find.byTooltip('Ubah status'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Selesai').last);
       await tester.pumpAndSettle();
