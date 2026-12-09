@@ -252,6 +252,12 @@ Jika API memakai pagination, daftar ada di `data['results']`.
 | Error saat parsing JSON | Model Dart tidak cocok dengan JSON | Cocokkan nama field dan tipe, periksa pagination |
 | Karakter rusak (misalnya `Ã©`) | Decode tanpa UTF-8 | Pakai `utf8.decode(res.bodyBytes)` |
 
+## Tautan Aplikasi dan Video Promosi
+
+- **APK (Bitrise):** [Install WiseFit](https://app.bitrise.io/app/157a295d-b4ce-43ae-ae83-1859b774d573/installable-artifacts/95085c67849109b7/public-install-page/433a1fecf5bc1e0b6ab71ab5ded7b542)
+- **APK (GitHub Releases):** [Rilis terbaru](https://github.com/pbp-kelompok-e9-2026/WiseFitMobile/releases/latest)
+- **Video promosi:** [YouTube](https://youtube.com/shorts/38HeJpnQBGo?feature=share)
+
 ## Dokumentasi Modul 1
 
 Panduan fitur, alur penggunaan, integrasi API, aturan akses, dan pengujian implementasi mobile tersedia di [Modul 1 — Wardrobe Management](docs/modul-1.md).
