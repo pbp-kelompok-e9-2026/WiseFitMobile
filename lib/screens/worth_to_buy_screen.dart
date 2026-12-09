@@ -12,8 +12,9 @@ import 'carbon_footprint/carbon_footprint_home_page.dart';
 enum AccountAction { signOut }
 
 class WorthToBuyScreen extends StatefulWidget {
-  const WorthToBuyScreen({super.key, required this.api});
+  const WorthToBuyScreen({super.key, required this.api, this.onDashboard});
   final WorthToBuyApi api;
+  final VoidCallback? onDashboard;
   @override
   State<WorthToBuyScreen> createState() => _WorthToBuyScreenState();
 }
@@ -206,7 +207,11 @@ class _WorthToBuyScreenState extends State<WorthToBuyScreen> {
     backgroundColor: history ? WiseFitStyle.deep : WiseFitStyle.paper,
     appBar: AppBar(
       backgroundColor: history ? WiseFitStyle.deep : WiseFitStyle.paper,
-      title: const Text('WORTH TO BUY'),
+      title: const Text(
+        'WORTH TO BUY',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
       leading: Builder(
         builder: (context) => IconButton(
           tooltip: 'Menu Modul 2',
@@ -215,6 +220,12 @@ class _WorthToBuyScreenState extends State<WorthToBuyScreen> {
         ),
       ),
       actions: [
+        if (widget.onDashboard != null)
+          IconButton(
+            tooltip: 'Kembali ke Dashboard',
+            icon: const Icon(Icons.dashboard_outlined, size: 18),
+            onPressed: widget.onDashboard,
+          ),
         if (widget.api.user!.canAnalyze)
           IconButton(
             tooltip: 'Cari referensi',

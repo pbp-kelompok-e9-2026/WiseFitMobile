@@ -185,7 +185,8 @@ class _LifecyclePageState extends State<LifecyclePage> {
       foregroundColor: LifecycleColors.ink,
       elevation: 0,
       scrolledUnderElevation: 0,
-      titleSpacing: 0,
+      toolbarHeight: 64,
+      titleSpacing: 20,
       title: Text(
         'LIFECYCLE',
         style: LifecycleText.caps(11, color: LifecycleColors.ink),
