@@ -106,13 +106,16 @@ class ProfileInput {
   final String phone;
   final String address;
 
-  Json toJson() => {
-    'first_name': firstName,
-    'last_name': lastName,
-    'email': email,
-    'phone': phone,
-    'address': address,
-  };
+  Json toJson() {
+    final data = <String, dynamic>{
+        'first_name': firstName,
+        'last_name': lastName,
+        'phone': phone,
+        'address': address,
+    };
+    if (email.trim().isNotEmpty) data['email'] = email.trim();
+    return data;
+    }
 }
 
 /// Satu eco challenge dari `/api/dashboard/challenges/`.

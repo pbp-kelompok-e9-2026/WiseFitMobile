@@ -14,9 +14,12 @@ class SessionLoginScreen extends StatefulWidget {
 }
 
 class _SessionLoginScreenState extends State<SessionLoginScreen> {
-  final form = GlobalKey<FormState>();
+  var form = GlobalKey<FormState>();
   final username = TextEditingController();
   final password = TextEditingController();
+  final confirmPassword = TextEditingController();
+  bool registering = false;
+  Map<String, String> fieldErrors = {};
   bool busy = false;
   bool obscure = true;
   late String? error = widget.initialError;
@@ -25,7 +28,30 @@ class _SessionLoginScreenState extends State<SessionLoginScreen> {
   void dispose() {
     username.dispose();
     password.dispose();
+    confirmPassword.dispose();
     super.dispose();
+  }
+
+  void toggleMode() {
+    if (busy) return;
+    FocusScope.of(context).unfocus();
+    password.clear();
+    confirmPassword.clear();
+    setState(() {
+      registering = !registering;
+      form = GlobalKey<FormState>();
+      obscure = true;
+      error = null;
+      fieldErrors = {};
+    });
+  }
+
+  void clearError(String field) {
+    if (error == null && !fieldErrors.containsKey(field)) return;
+    setState(() {
+      error = null;
+      fieldErrors.remove(field);
+    });
   }
 
   Future<void> submit() async {
@@ -34,14 +60,32 @@ class _SessionLoginScreenState extends State<SessionLoginScreen> {
     setState(() {
       busy = true;
       error = null;
+      fieldErrors = {};
     });
     try {
-      await widget.api.signIn(username.text, password.text);
-      if (mounted) password.clear();
+      if (registering) {
+        await widget.api.register(
+          username.text,
+          password.text,
+          confirmPassword.text,
+        );
+      } else {
+        await widget.api.signIn(username.text, password.text);
+      }
+      if (mounted) {
+        password.clear();
+        confirmPassword.clear();
+      }
     } on ApiException catch (exception) {
       if (mounted) {
         setState(() {
           error = exception.message;
+          fieldErrors = exception.fields.map(
+            (key, value) => MapEntry(
+              key,
+              value is List ? value.join('\n') : value.toString(),
+            ),
+          );
         });
       }
     } finally {
@@ -68,10 +112,14 @@ class _SessionLoginScreenState extends State<SessionLoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const ModuleIntro(
-                      label: 'Akun — Masuk',
-                      title: 'Beli lebih bijak.\nPakai lebih lama.',
-                      description: 'Masuk dengan akun WiseFit untuk melanjutkan analisis pembelianmu.',
+                    ModuleIntro(
+                      label: registering ? 'Akun — Daftar' : 'Akun — Masuk',
+                      title: registering
+                          ? 'Mulai belanja\nlebih bijak.'
+                          : 'Beli lebih bijak.\nPakai lebih lama.',
+                      description: registering
+                          ? 'Buat akun WiseFit untuk menyimpan analisis pembelianmu.'
+                          : 'Masuk dengan akun WiseFit untuk melanjutkan analisis pembelianmu.',
                     ),
                     const SizedBox(height: 28),
                     const Divider(height: 1),
@@ -80,7 +128,11 @@ class _SessionLoginScreenState extends State<SessionLoginScreen> {
                       key: const ValueKey('login-username'),
                       controller: username,
                       enabled: !busy,
-                      decoration: const InputDecoration(labelText: 'Username'),
+                      decoration: InputDecoration(
+                        labelText: 'Username',
+                        errorText: fieldErrors['username'],
+                      ),
+                      onChanged: (_) => clearError('username'),
                       autofillHints: const [AutofillHints.username],
                       textInputAction: TextInputAction.next,
                       validator: (value) =>
@@ -94,11 +146,22 @@ class _SessionLoginScreenState extends State<SessionLoginScreen> {
                       controller: password,
                       enabled: !busy,
                       obscureText: obscure,
-                      autofillHints: const [AutofillHints.password],
-                      textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) => submit(),
+                      autofillHints: [
+                        registering
+                            ? AutofillHints.newPassword
+                            : AutofillHints.password,
+                      ],
+                      textInputAction: registering
+                          ? TextInputAction.next
+                          : TextInputAction.done,
+                      onFieldSubmitted: registering ? null : (_) => submit(),
+                      onChanged: (_) => clearError('password'),
                       decoration: InputDecoration(
                         labelText: 'Password',
+                        helperText: registering
+                            ? 'Gunakan minimal 8 karakter.'
+                            : null,
+                        errorText: fieldErrors['password'],
                         suffixIcon: IconButton(
                           tooltip: obscure
                               ? 'Tampilkan password'
@@ -115,10 +178,41 @@ class _SessionLoginScreenState extends State<SessionLoginScreen> {
                           ),
                         ),
                       ),
-                      validator: (value) => value == null || value.isEmpty
-                          ? 'Isi password.'
-                          : null,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Isi password.';
+                        }
+                        if (registering && value.length < 8) {
+                          return 'Password minimal 8 karakter.';
+                        }
+                        return null;
+                      },
                     ),
+                    if (registering) ...[
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        key: const ValueKey('register-password-confirm'),
+                        controller: confirmPassword,
+                        enabled: !busy,
+                        obscureText: obscure,
+                        autofillHints: const [AutofillHints.newPassword],
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) => submit(),
+                        onChanged: (_) => clearError('password_confirm'),
+                        decoration: InputDecoration(
+                          labelText: 'Konfirmasi password',
+                          errorText: fieldErrors['password_confirm'],
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Ulangi password.';
+                          }
+                          return value == password.text
+                              ? null
+                              : 'Konfirmasi password tidak sama.';
+                        },
+                      ),
+                    ],
                     if (error != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 20),
@@ -132,7 +226,23 @@ class _SessionLoginScreenState extends State<SessionLoginScreen> {
                     const SizedBox(height: 24),
                     FilledButton(
                       onPressed: busy ? null : submit,
-                      child: Text(busy ? 'Memproses…' : 'Masuk'),
+                      child: Text(
+                        busy
+                            ? 'Memproses…'
+                            : (registering ? 'Daftar' : 'Masuk'),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      registering ? 'Sudah punya akun?' : 'Belum punya akun?',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton(
+                      onPressed: busy ? null : toggleMode,
+                      child: Text(
+                        registering ? 'Kembali ke login' : 'Daftar akun',
+                      ),
                     ),
                   ],
                 ),
