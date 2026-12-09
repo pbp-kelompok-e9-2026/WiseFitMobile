@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/carbon.dart';
+import 'api_config.dart';
 
 /// Error dari API. Backend memakai satu format untuk semua error:
 /// `{"success": false, "code": "...", "message": "...", "errors": {...}}`.
@@ -92,13 +93,9 @@ class CarbonApi extends ChangeNotifier {
         _client = client ?? http.Client(),
         _store = tokenStore ?? const SecureTokenStore();
 
-  static const String productionUrl =
-      'https://zidan-fauzan-wearwise.pws.cs.ui.ac.id';
+  static const String productionUrl = productionApiUrl;
 
-  static String _defaultBaseUrl() {
-    const configured = String.fromEnvironment('API_BASE_URL');
-    return configured.isNotEmpty ? configured : productionUrl;
-  }
+  static String _defaultBaseUrl() => apiBaseUrl();
 
   final String baseUrl;
   final http.Client _client;

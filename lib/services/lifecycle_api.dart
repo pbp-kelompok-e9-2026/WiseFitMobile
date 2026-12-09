@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:wisefit_mobile/models/lifecycle.dart';
+import 'api_config.dart';
 
 /// Error dari API Lifecycle, sudah dalam bentuk pesan yang ramah pengguna.
 class LifecycleApiException implements Exception {
@@ -45,15 +46,7 @@ class LifecycleApi extends ChangeNotifier {
   String? get username => _username;
   bool get isLoggedIn => _token != null;
 
-  static String _defaultBaseUrl() {
-    const configured = String.fromEnvironment('API_BASE_URL');
-    if (configured.isNotEmpty) {
-      return configured;
-    }
-    return !kIsWeb && defaultTargetPlatform == TargetPlatform.android
-        ? 'http://10.0.2.2:8000'
-        : 'http://127.0.0.1:8000';
-  }
+  static String _defaultBaseUrl() => apiBaseUrl();
 
   /// Login dan menyimpan token untuk request berikutnya.
   Future<void> login(String username, String password) async {
