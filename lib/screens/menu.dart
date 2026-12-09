@@ -45,7 +45,6 @@ class _MainMenuState extends State<MainMenu> {
       case 'garment_form':
         _openPage(GarmentFormScreen(api: widget.api));
       case 'worth_to_buy':
-      case 'analysis_detail':
         _openPage(WorthToBuyScreen(api: widget.api));
       case 'carbon':
         _openPage(
@@ -119,11 +118,6 @@ class _MainMenuState extends State<MainMenu> {
               leading: const Icon(Icons.calculate_outlined),
               title: const Text('Worth to Buy'),
               onTap: () => _onDrawerItemTapped('worth_to_buy'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.insights_outlined),
-              title: const Text('Riwayat analisis'),
-              onTap: () => _onDrawerItemTapped('analysis_detail'),
             ),
             ListTile(
               leading: const Icon(Icons.eco_outlined),
