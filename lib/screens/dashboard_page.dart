@@ -4,8 +4,10 @@ import 'package:wisefit_mobile/models/dashboard.dart';
 import 'package:wisefit_mobile/services/dashboard_api.dart';
 import 'package:wisefit_mobile/theme/wisefit_theme.dart';
 import 'package:wisefit_mobile/widgets/feedback.dart';
-import 'package:wisefit_mobile/screens/eco_challenge_page.dart';
-import 'package:wisefit_mobile/screens/profile_form_screen.dart';
+import 'package:wisefit_mobile/screens/dashboard/eco_challenge_page.dart';
+import 'package:wisefit_mobile/screens/dashboard/profile_form_screen.dart';
+import 'package:wisefit_mobile/screens/dashboard_form_screen.dart';
+import 'package:wisefit_mobile/models/worth_to_buy.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key, required this.api});
