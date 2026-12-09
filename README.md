@@ -259,3 +259,7 @@ Panduan fitur, endpoint, aturan akses, integrasi, dan pengujian Wardrobe Managem
 ## Dokumentasi Modul 2
 
 Panduan fitur, alur penggunaan, integrasi API, aturan akses, dan pengujian implementasi mobile tersedia di [Modul 2 — Worth to Buy Analyzer](docs/modul-2.md).
+
+## Dokumentasi Modul 3
+
+Panduan fitur, alur penggunaan, integrasi API, aturan akses, dan pengujian implementasi mobile tersedia di [Modul 3 — Carbon Footprint](docs/modul-3.md).
