@@ -264,6 +264,10 @@ Panduan fitur, alur penggunaan, integrasi API, aturan akses, dan pengujian imple
 
 Panduan fitur, alur penggunaan, integrasi API, aturan akses, dan pengujian implementasi mobile tersedia di [Modul 3 — Carbon Footprint](docs/modul-3.md).
 
+## Dokumentasi Modul 4
+
+Panduan fitur, alur penggunaan, integrasi API, aturan akses, dan pengujian implementasi mobile tersedia di [Modul 4 — Repair & Clothing Lifecycle](docs/modul-4.md).
+
 ## Dokumentasi Modul 5
 
 Panduan fitur, alur penggunaan, integrasi API, aturan akses, dan pengujian implementasi mobile tersedia di [Modul 5 — Dashboard, Profile, & Eco Challenge](docs/modul-5.md)
