@@ -1,11 +1,13 @@
-import 'package:material_ui/material_ui.dart';
+﻿import 'package:material_ui/material_ui.dart';
 
 import 'package:wisefit_mobile/models/dashboard.dart';
+import 'package:wisefit_mobile/models/worth_to_buy.dart';
 import 'package:wisefit_mobile/services/dashboard_api.dart';
 import 'package:wisefit_mobile/theme/wisefit_theme.dart';
 import 'package:wisefit_mobile/widgets/feedback.dart';
 import 'package:wisefit_mobile/screens/dashboard/eco_challenge_page.dart';
-import 'package:wisefit_mobile/screens/dashboard_form_screen.dart';
+import 'package:wisefit_mobile/screens/dashboard/profile_form_screen.dart';
+import 'package:wisefit_mobile/screens/dashboard/delete_account_screen.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key, required this.api});
@@ -47,11 +49,28 @@ class _DashboardPageState extends State<DashboardPage> {
   Future<void> _openChallenges() async {
     await Navigator.push<void>(
       context,
-      MaterialPageRoute(
-        builder: (_) => EcoChallengePage(api: widget.api),
-      ),
+      MaterialPageRoute(builder: (_) => EcoChallengePage(api: widget.api)),
     );
     if (mounted) _reload();
+  }
+
+  Future<void> _openDeleteAccount() async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DeleteAccountScreen(
+          api: widget.api,
+          onDeleted: () {
+            if (!mounted) return;
+            Navigator.of(context).popUntil((route) => route.isFirst);
+            showMessage(
+              context,
+              'Akun dihapus. Silakan login lagi lewat halaman login WiseFit.',
+            );
+          },
+        ),
+      ),
+    );
   }
 
   @override
@@ -243,6 +262,19 @@ class _DashboardPageState extends State<DashboardPage> {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                 ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: _openDeleteAccount,
+                  icon: const Icon(Icons.delete_forever, color: Colors.red),
+                  label: const Text(
+                    'Hapus Akun',
+                    style: TextStyle(color: Colors.red),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Colors.red),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                ),
               ],
             ),
           );
@@ -251,6 +283,10 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 }
+
+// ==========================================
+// KOMPONEN KUSTOM
+// ==========================================
 
 class _StatCard extends StatelessWidget {
   const _StatCard({
@@ -324,4 +360,4 @@ class _FeatureCard extends StatelessWidget {
       ),
     );
   }
-}
+}

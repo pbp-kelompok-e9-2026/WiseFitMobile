@@ -63,8 +63,9 @@ class DashboardApi extends ChangeNotifier {
     final list = data is List ? data : (data as Json)['results'] as List;
     return list
         .map((e) => EcoChallenge.fromJson(e as Json))
+        .where((c) => !joinedOnly || c.joined)
         .toList(growable: false);
-  }
+    }
 
   // --- WRITE ---
   Future<UserProfile> updateProfile(ProfileInput input) async {
@@ -180,4 +181,4 @@ class DashboardApi extends ChangeNotifier {
     _client.close();
     super.dispose();
   }
-}
+}

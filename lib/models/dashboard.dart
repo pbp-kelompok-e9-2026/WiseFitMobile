@@ -106,13 +106,16 @@ class ProfileInput {
   final String phone;
   final String address;
 
-  Json toJson() => {
-    'first_name': firstName,
-    'last_name': lastName,
-    'email': email,
-    'phone': phone,
-    'address': address,
-  };
+  Json toJson() {
+    final data = <String, dynamic>{
+        'first_name': firstName,
+        'last_name': lastName,
+        'phone': phone,
+        'address': address,
+    };
+    if (email.trim().isNotEmpty) data['email'] = email.trim();
+    return data;
+    }
 }
 
 /// Satu eco challenge dari `/api/dashboard/challenges/`.
@@ -144,7 +147,7 @@ class EcoChallenge {
     startDate: json['start_date'] as String? ?? '',
     endDate: json['end_date'] as String? ?? '',
     isActive: json['is_active'] as bool? ?? true,
-    joined: json['joined'] as bool? ?? false,
+    joined: (json['joined'] as bool? ?? false) && json['my_status'] != 'left',
     myProgress: (json['my_progress'] as num?)?.toInt() ?? 0,
     myStatus: json['my_status'] as String? ?? '',
     myStatusLabel: json['my_status_label'] as String? ?? '',

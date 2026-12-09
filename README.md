@@ -252,6 +252,10 @@ Jika API memakai pagination, daftar ada di `data['results']`.
 | Error saat parsing JSON | Model Dart tidak cocok dengan JSON | Cocokkan nama field dan tipe, periksa pagination |
 | Karakter rusak (misalnya `Ã©`) | Decode tanpa UTF-8 | Pakai `utf8.decode(res.bodyBytes)` |
 
+## Dokumentasi Modul 1
+
+Panduan fitur, endpoint, aturan akses, integrasi, dan pengujian Wardrobe Management tersedia di [Dokumentasi Modul 1](https://github.com/pbp-kelompok-e9-2026/WearWise/blob/Modul-1/docs/modul-1.md).
+
 ## Dokumentasi Modul 2
 
 Panduan fitur, alur penggunaan, integrasi API, aturan akses, dan pengujian implementasi mobile tersedia di [Modul 2 — Worth to Buy Analyzer](docs/modul-2.md).
