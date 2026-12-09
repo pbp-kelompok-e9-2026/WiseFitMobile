@@ -115,6 +115,28 @@ class WorthToBuyApi extends ChangeNotifier {
       body: {'username': username.trim(), 'password': password},
       requiresSession: false,
     ) as Json;
+    _startSession(data);
+  }
+
+  Future<void> register(
+    String username,
+    String password,
+    String passwordConfirm,
+  ) async {
+    final data = await _request(
+      'POST',
+      '/api/auth/register/',
+      body: {
+        'username': username.trim(),
+        'password': password,
+        'password_confirm': passwordConfirm,
+      },
+      requiresSession: false,
+    ) as Json;
+    _startSession(data);
+  }
+
+  void _startSession(Json data) {
     final account = ApiUser.fromJson(data['user'] as Json);
     final token = data['token'] as String;
     if (token.isEmpty) {
