@@ -56,7 +56,7 @@ class DashboardApi extends ChangeNotifier {
     final data = await _send('GET', _profile) as Json;
     return UserProfile.fromJson(data);
   }
-
+  
   Future<List<EcoChallenge>> challenges({bool joinedOnly = false}) async {
     final query = joinedOnly ? '?joined=1' : '';
     final data = await _send('GET', '$_challenges$query');
@@ -65,13 +65,21 @@ class DashboardApi extends ChangeNotifier {
         .map((e) => EcoChallenge.fromJson(e as Json))
         .where((c) => !joinedOnly || c.joined)
         .toList(growable: false);
-    }
+  }
 
   // --- WRITE ---
   Future<UserProfile> updateProfile(ProfileInput input) async {
     final data = await _send('PATCH', _profile, body: input.toJson()) as Json;
     final payload = (data['data'] as Json?) ?? data;
     return UserProfile.fromJson(payload);
+  }
+
+    Future<void> deleteAccount(String password) async {
+    await _send(
+      'DELETE',
+      '/api/dashboard/profile/delete/',
+      body: {'password': password},
+    );
   }
 
   Future<EcoChallenge> createChallenge(EcoChallengeInput input) async {
