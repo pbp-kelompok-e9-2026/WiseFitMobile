@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/menu.dart';
+import 'screens/worth_to_buy_screen.dart';
 import 'screens/session_login_screen.dart';
 import 'services/carbon_api.dart' show SecureTokenStore, TokenStore;
 import 'services/worth_to_buy_api.dart';
@@ -9,13 +10,14 @@ import 'theme/wisefit_theme.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   WiseFitStyle.registerFontLicenses();
-  runApp(const MyApp());
+  // Aplikasi sebenarnya membuka menu utama setelah login.
+  runApp(MyApp(homeBuilder: (api) => MainMenu(api: api)));
 }
 
 /// Aplikasi utama. Login dilakukan sekali di [SessionLoginScreen]; token
 /// disimpan aman di perangkat dan dibagikan ke semua modul lewat [MainMenu].
 class MyApp extends StatefulWidget {
-  const MyApp({super.key, this.api, this.tokenStore});
+  const MyApp({super.key, this.api, this.tokenStore, this.homeBuilder});
 
   /// Untuk test: klien API yang sudah jadi.
   final WorthToBuyApi? api;
@@ -23,6 +25,10 @@ class MyApp extends StatefulWidget {
   /// Penyimpanan token. Bawaannya penyimpanan aman perangkat. Jika [api]
   /// diberikan tanpa [tokenStore], token tidak disimpan.
   final TokenStore? tokenStore;
+
+  /// Layar setelah login. Bawaannya [WorthToBuyScreen] (dipakai test modul itu);
+  /// `main()` memakai [MainMenu] agar semua modul terjangkau.
+  final Widget Function(WorthToBuyApi api)? homeBuilder;
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -108,7 +114,8 @@ class _MyAppState extends State<MyApp> {
               return _app(
                 key: _navigatorKey,
                 home: api.hasSession
-                    ? MainMenu(api: api)
+                    ? (widget.homeBuilder?.call(api) ??
+                        WorthToBuyScreen(api: api))
                     : SessionLoginScreen(
                         api: api,
                         initialError: _restoreError?.toString(),
