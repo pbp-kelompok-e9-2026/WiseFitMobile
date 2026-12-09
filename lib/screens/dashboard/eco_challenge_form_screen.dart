@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:wisefit_mobile/models/dashboard.dart';
 import 'package:wisefit_mobile/services/dashboard_api.dart';
-import 'package:wisefit_mobile/theme/wisefit_theme.dart';
 
 class EcoChallengeFormScreen extends StatefulWidget {
   const EcoChallengeFormScreen({super.key, required this.api});
