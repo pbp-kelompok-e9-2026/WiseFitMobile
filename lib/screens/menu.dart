@@ -39,13 +39,27 @@ class _MainMenuState extends State<MainMenu> {
     Navigator.push(context, MaterialPageRoute(builder: (context) => page));
   }
 
+  Future<void> _openWorthToBuy() async {
+    final goToDashboard = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (routeContext) => WorthToBuyScreen(
+          api: widget.api,
+          onDashboard: () => Navigator.of(routeContext).pop(true),
+        ),
+      ),
+    );
+    if (goToDashboard == true && mounted) {
+      setState(() => _selectedIndex = 0);
+    }
+  }
+
   void _onDrawerItemTapped(String routeName) {
     Navigator.pop(context); // tutup drawer dulu
     switch (routeName) {
       case 'garment_form':
         _openPage(GarmentFormScreen(api: widget.api));
       case 'worth_to_buy':
-        _openPage(WorthToBuyScreen(api: widget.api));
+        _openWorthToBuy();
       case 'carbon':
         _openPage(
           CarbonFootprintHomePage(
