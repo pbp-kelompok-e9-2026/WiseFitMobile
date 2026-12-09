@@ -254,7 +254,7 @@ Jika API memakai pagination, daftar ada di `data['results']`.
 
 ## Dokumentasi Modul 1
 
-Panduan fitur, endpoint, aturan akses, integrasi, dan pengujian Wardrobe Management tersedia di [Dokumentasi Modul 1](https://github.com/pbp-kelompok-e9-2026/WearWise/blob/Modul-1/docs/modul-1.md).
+Panduan fitur, alur penggunaan, integrasi API, aturan akses, dan pengujian implementasi mobile tersedia di [Modul 1 — Wardrobe Management](https://github.com/pbp-kelompok-e9-2026/WiseFitMobile/blob/Modul-1/docs/modul-1.md).
 
 ## Dokumentasi Modul 2
 
