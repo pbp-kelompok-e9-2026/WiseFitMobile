@@ -14,7 +14,7 @@ import 'package:wisefit_mobile/services/lifecycle_api.dart';
 /// yang membuka formulir (layar 08). Jika [sessionToken] dari login bersama
 /// belum ada, halaman menampilkan form login milik modul ini.
 class LifecyclePage extends StatefulWidget {
-  const LifecyclePage({super.key, this.api, this.sessionToken});
+  const LifecyclePage({super.key, this.api, this.sessionToken, this.onLogout});
 
   /// Klien API dari luar (misalnya untuk test). Jika kosong, halaman membuat
   /// sendiri dan menutupnya saat halaman dibuang.
@@ -22,6 +22,9 @@ class LifecyclePage extends StatefulWidget {
 
   /// Token dari login bersama aplikasi, jika sudah tersedia.
   final String? sessionToken;
+
+  /// Jika diisi, keluar mengakhiri sesi bersama aplikasi (bukan hanya sesi halaman ini).
+  final Future<void> Function()? onLogout;
 
   @override
   State<LifecyclePage> createState() => _LifecyclePageState();
@@ -195,7 +198,9 @@ class _LifecyclePageState extends State<LifecyclePage> {
             child: PopupMenuButton<String>(
               tooltip: 'Akun',
               color: LifecycleColors.ivory,
-              onSelected: (_) => _api.logout(),
+              onSelected: (_) => widget.onLogout != null
+                  ? widget.onLogout!()
+                  : _api.logout(),
               itemBuilder: (context) => [
                 PopupMenuItem(
                   value: 'logout',

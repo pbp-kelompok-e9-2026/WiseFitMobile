@@ -11,17 +11,34 @@ import 'carbon_theme.dart';
 /// masuk atau kerangka modul. Buka dari menu dengan:
 /// `Navigator.push(context, MaterialPageRoute(builder: (_) => const CarbonFootprintHomePage()))`.
 class CarbonFootprintHomePage extends StatefulWidget {
-  const CarbonFootprintHomePage({super.key, this.api});
+  const CarbonFootprintHomePage({
+    super.key,
+    this.api,
+    this.sessionToken,
+    this.onLogout,
+  });
 
   /// Opsional: untuk test atau jika modul lain sudah punya instance [CarbonApi].
   final CarbonApi? api;
+
+  /// Token dari login bersama aplikasi. Jika ada, modul ini tidak meminta login lagi.
+  final String? sessionToken;
+
+  /// Dipanggil saat user memilih keluar. Pada aplikasi utama ini mengakhiri
+  /// sesi bersama, sehingga semua modul kembali ke layar login.
+  final Future<void> Function()? onLogout;
 
   @override
   State<CarbonFootprintHomePage> createState() => _CarbonFootprintHomePageState();
 }
 
 class _CarbonFootprintHomePageState extends State<CarbonFootprintHomePage> {
-  late final CarbonApi _api = widget.api ?? CarbonApi();
+  late final CarbonApi _api = widget.api ??
+      CarbonApi(
+        tokenStore: (widget.sessionToken ?? '').isNotEmpty
+            ? MemoryTokenStore(widget.sessionToken)
+            : null,
+      );
   late final bool _ownsApi = widget.api == null;
 
   @override
@@ -44,7 +61,12 @@ class _CarbonFootprintHomePageState extends State<CarbonFootprintHomePage> {
         builder: (context, _) {
           final user = _api.user;
           if (user != null) {
-            return CarbonShell(key: ValueKey<int>(user.id), api: _api, user: user);
+            return CarbonShell(
+              key: ValueKey<int>(user.id),
+              api: _api,
+              user: user,
+              onLogout: widget.onLogout,
+            );
           }
           if (_api.isRestoring) {
             return const Scaffold(body: Center(child: CarbonLoading()));

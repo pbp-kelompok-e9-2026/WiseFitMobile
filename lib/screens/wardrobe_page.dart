@@ -5,6 +5,7 @@ import 'package:pbp_django_auth/pbp_django_auth.dart';
 import 'package:provider/provider.dart';
 
 import '../theme/wisefit_theme.dart';
+import '../services/api_config.dart';
 
 class ClothingItemModel {
   final String id;
@@ -83,9 +84,7 @@ class _WardrobePageState extends State<WardrobePage> {
     if (widget.baseUrl != null && widget.baseUrl!.isNotEmpty) {
       return widget.baseUrl!.replaceAll(RegExp(r'/+$'), '');
     }
-    const configured = String.fromEnvironment('API_BASE_URL');
-    if (configured.isNotEmpty) return configured.replaceAll(RegExp(r'/+$'), '');
-    return 'https://zidan-fauzan-wearwise.pws.cs.ui.ac.id';
+    return apiBaseUrl().replaceAll(RegExp(r'/+$'), '');
   }
 
   CookieRequest? _tryReadCookieRequest() {
@@ -797,4 +796,4 @@ class _WardrobeGridCard extends StatelessWidget {
       ],
     );
   }
-}
+}
