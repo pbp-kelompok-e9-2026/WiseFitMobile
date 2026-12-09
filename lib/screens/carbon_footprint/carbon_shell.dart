@@ -15,10 +15,18 @@ enum CarbonSection { numbers, estimates, analyzer, factors }
 
 /// Kerangka modul: app bar, drawer navigasi sesuai role, dan pergantian bagian.
 class CarbonShell extends StatefulWidget {
-  const CarbonShell({super.key, required this.api, required this.user});
+  const CarbonShell({
+    super.key,
+    required this.api,
+    required this.user,
+    this.onLogout,
+  });
 
   final CarbonApi api;
   final CarbonUser user;
+
+  /// Jika diisi, keluar memakai sesi bersama aplikasi, bukan sesi modul ini.
+  final Future<void> Function()? onLogout;
 
   @override
   State<CarbonShell> createState() => _CarbonShellState();
@@ -68,7 +76,13 @@ class _CarbonShellState extends State<CarbonShell> {
       message: 'You will need to sign in again.',
       confirmLabel: 'Log out',
     );
-    if (ok) await widget.api.logout();
+    if (!ok) return;
+    final shared = widget.onLogout;
+    if (shared != null) {
+      await shared();
+    } else {
+      await widget.api.logout();
+    }
   }
 
   Widget _page() => switch (_section) {
@@ -201,6 +215,17 @@ class _CarbonShellState extends State<CarbonShell> {
                   active: _section == CarbonSection.factors),
             ],
             const Divider(color: CarbonColors.onDarkLine, height: 32),
+            if (Navigator.of(context).canPop())
+              ListTile(
+                title: Text(
+                  'KEMBALI KE MENU UTAMA',
+                  style: CarbonText.eyebrow(color: CarbonColors.onDark),
+                ),
+                onTap: () {
+                  Navigator.of(context).pop(); // tutup drawer
+                  Navigator.of(context).pop(); // keluar dari modul
+                },
+              ),
             ListTile(
               title: Text(
                 'LOG OUT',

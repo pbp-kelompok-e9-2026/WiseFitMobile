@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:wisefit_mobile/models/dashboard.dart';
+import 'api_config.dart';
 
 /// Error dari API Dashboard, pesan siap tampil ke user.
 class DashboardApiException implements Exception {
@@ -43,13 +44,7 @@ class DashboardApi extends ChangeNotifier {
   String? get token => _token;
   bool get isLoggedIn => _token != null;
 
-  static String _defaultBaseUrl() {
-    const configured = String.fromEnvironment('API_BASE_URL');
-    if (configured.isNotEmpty) return configured;
-    return !kIsWeb && defaultTargetPlatform == TargetPlatform.android
-        ? 'http://10.0.2.2:8000'
-        : 'http://127.0.0.1:8000';
-  }
+  static String _defaultBaseUrl() => apiBaseUrl();
 
   // --- READ ---
   Future<DashboardSummary> summary() async {
@@ -185,4 +180,4 @@ class DashboardApi extends ChangeNotifier {
     _client.close();
     super.dispose();
   }
-}
+}

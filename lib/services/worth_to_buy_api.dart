@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/worth_to_buy.dart';
+import 'api_config.dart';
 
 class ApiException implements Exception {
   const ApiException(this.message, {this.fields = const {}, this.statusCode});
@@ -33,13 +34,7 @@ class WorthToBuyApi extends ChangeNotifier {
   bool get hasSavedToken => _token?.isNotEmpty ?? false;
   String? get sessionToken => _token;
 
-  static String _defaultBaseUrl() {
-    const configured = String.fromEnvironment('API_BASE_URL');
-    if (configured.isNotEmpty) return configured;
-    return !kIsWeb && defaultTargetPlatform == TargetPlatform.android
-        ? 'http://10.0.2.2:8000'
-        : 'http://127.0.0.1:8000';
-  }
+  static String _defaultBaseUrl() => apiBaseUrl();
 
   Future<dynamic> _request(
     String method,
