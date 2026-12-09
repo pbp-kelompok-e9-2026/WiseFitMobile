@@ -31,6 +31,7 @@ class WorthToBuyApi extends ChangeNotifier {
   ApiUser? user;
   bool get hasSession => user != null;
   bool get hasSavedToken => _token?.isNotEmpty ?? false;
+  String? get sessionToken => _token;
 
   static String _defaultBaseUrl() {
     const configured = String.fromEnvironment('API_BASE_URL');
