@@ -67,7 +67,10 @@ Sebelum membeli pakaian baru, pengguna dapat mengecek apakah barang tersebut wor
 ## Design Plan
 
 - [Figma Web](https://www.figma.com/design/PVHrNdTOolsl7Ke1kR2Fv8/Untitled?node-id=0-1&p=f&t=FQ7cldO460FBvFS6-0)
-- [Figma Mobile (menyusul)]
+- [Figma Mobile](https://www.figma.com/design/PVHrNdTOolsl7Ke1kR2Fv8/Untitled?node-id=222-418)
+- Logo WiseFit:
+
+  <img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Logo WiseFit" width="120">
 
 ## Peran Pengguna
 
