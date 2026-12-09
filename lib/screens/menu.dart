@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-
-import 'dashboard_page.dart';
+import 'package:wisefit_mobile/dashboard_main.dart'; 
 import 'wardrobe_page.dart';
 import 'lifecycle_page.dart';
 import 'garment_form_screen.dart';
@@ -21,11 +20,11 @@ class _MainMenuState extends State<MainMenu> {
   int _selectedIndex = 0;
 
   // Daftar halaman utama (Modul 1, Dashboard, Modul 4)
-  final List<Widget> _pages = [
-    const DashboardPage(),
-    const WardrobePage(),
-    const LifecyclePage(),
-  ];
+late final List<Widget> _pages = [
+  DashboardMain(sessionToken: widget.api.sessionToken),
+  const WardrobePage(),
+  const LifecyclePage(),
+];
 
   // Fitur tambahan yang ditaruh di Drawer biar gak penuhin layar
   void _onDrawerItemTapped(String routeName, BuildContext context) {
