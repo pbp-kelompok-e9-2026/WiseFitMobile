@@ -52,6 +52,162 @@ void phoneSize(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets(
+    'shared registration validates, shows server field errors, and opens module',
+    (tester) async {
+      phoneSize(tester);
+      var registrations = 0;
+      final api = WorthToBuyApi(
+        client: MockClient((request) async {
+          if (request.url.path == '/api/auth/register/') {
+            registrations++;
+            expect(request.method, 'POST');
+            expect(request.headers['Authorization'], isNull);
+            final data = jsonDecode(request.body) as Json;
+            expect(
+              data.keys,
+              unorderedEquals(['username', 'password', 'password_confirm']),
+            );
+            expect(data['password_confirm'], data['password']);
+            if (registrations == 1) {
+              expect(data['username'], 'Nafisah');
+              return http.Response(
+                jsonEncode({
+                  'message': 'Data yang dikirim tidak valid.',
+                  'errors': {
+                    'username': ['Username sudah dipakai.'],
+                    'password': ['Password terlalu umum.'],
+                  },
+                }),
+                400,
+              );
+            }
+            expect(data['username'], 'Akunbaru');
+            expect(data['password'], 'Leaf-thread-9462!');
+            return http.Response(
+              jsonEncode({
+                'token': 'registered-token',
+                'user': {
+                  'id': 7,
+                  'username': 'Akunbaru',
+                  'role': 'user',
+                  'can_open_analyzer': false,
+                },
+              }),
+              201,
+            );
+          }
+          expect(request.headers['Authorization'], 'Token registered-token');
+          if (request.url.path.endsWith('/options/')) {
+            return http.Response(jsonEncode(optionsData), 200);
+          }
+          return http.Response(
+            jsonEncode({'count': 0, 'next': null, 'results': []}),
+            200,
+          );
+        }),
+      );
+      addTearDown(api.dispose);
+      await tester.pumpWidget(MyApp(api: api));
+      await tester.pumpAndSettle();
+      await visible(tester, find.text('Daftar akun'));
+      await tester.tap(find.text('Daftar akun'));
+      await tester.pumpAndSettle();
+      expect(find.text('Konfirmasi password'), findsOneWidget);
+
+      Future<void> submitRegistration() async {
+        await visible(tester, find.text('Daftar'));
+        await tester.tap(find.text('Daftar'));
+        await tester.pumpAndSettle();
+      }
+
+      await submitRegistration();
+      expect(find.text('Isi username.'), findsOneWidget);
+      expect(find.text('Ulangi password.'), findsOneWidget);
+      expect(registrations, 0);
+      await fill(tester, 'login-username', ' Nafisah ');
+      await fill(tester, 'login-password', 'short');
+      await fill(tester, 'register-password-confirm', 'short');
+      await submitRegistration();
+      expect(find.text('Password minimal 8 karakter.'), findsOneWidget);
+      expect(registrations, 0);
+      await fill(tester, 'login-password', 'abcdefgh');
+      await fill(tester, 'register-password-confirm', 'different');
+      await submitRegistration();
+      expect(find.text('Konfirmasi password tidak sama.'), findsOneWidget);
+      expect(registrations, 0);
+      await fill(tester, 'register-password-confirm', 'abcdefgh');
+      await submitRegistration();
+      expect(find.text('Username sudah dipakai.'), findsOneWidget);
+      expect(find.text('Password terlalu umum.'), findsOneWidget);
+      expect(registrations, 1);
+      expect(api.hasSession, isFalse);
+      await fill(tester, 'login-username', ' Akunbaru ');
+      await fill(tester, 'login-password', 'Leaf-thread-9462!');
+      await fill(tester, 'register-password-confirm', 'Leaf-thread-9462!');
+      await submitRegistration();
+      expect(registrations, 2);
+      expect(api.hasSession, isTrue);
+      expect(api.user!.username, 'Akunbaru');
+      expect(api.user!.canManageReferences, isFalse);
+      expect(api.sessionToken, 'registered-token');
+      expect(find.text("The price isn't the whole story."), findsOneWidget);
+      expect(find.text('Konfirmasi password'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'switching login and registration resets passwords and validation',
+    (tester) async {
+      phoneSize(tester);
+      var calls = 0;
+      final api = WorthToBuyApi(
+        client: MockClient((request) async {
+          calls++;
+          return http.Response('{}', 500);
+        }),
+      );
+      addTearDown(api.dispose);
+      await tester.pumpWidget(MyApp(api: api));
+      await tester.pumpAndSettle();
+      await fill(tester, 'login-username', 'Nafisah');
+      await fill(tester, 'login-password', 'existing-password');
+      await visible(tester, find.text('Daftar akun'));
+      await tester.tap(find.text('Daftar akun'));
+      await tester.pumpAndSettle();
+      final username = find.byKey(const ValueKey('login-username'));
+      final password = find.byKey(const ValueKey('login-password'));
+      expect(
+        tester.widget<TextFormField>(username).controller!.text,
+        'Nafisah',
+      );
+      expect(tester.widget<TextFormField>(password).controller!.text, isEmpty);
+      await fill(tester, 'login-password', 'registration-password');
+      await fill(tester, 'register-password-confirm', 'different-password');
+      await visible(tester, find.text('Daftar'));
+      await tester.tap(find.text('Daftar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Konfirmasi password tidak sama.'), findsOneWidget);
+      await visible(tester, find.text('Kembali ke login'));
+      await tester.tap(find.text('Kembali ke login'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('register-password-confirm')),
+        findsNothing,
+      );
+      expect(find.text('Konfirmasi password tidak sama.'), findsNothing);
+      expect(
+        tester.widget<TextFormField>(username).controller!.text,
+        'Nafisah',
+      );
+      expect(tester.widget<TextFormField>(password).controller!.text, isEmpty);
+      expect(find.text('Masuk'), findsOneWidget);
+      expect(calls, 0);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   for (final language in ['id', 'en', 'fr']) {
     testWidgets(
       'login fields provide Material localizations for $language browsers',
@@ -130,7 +286,7 @@ void main() {
       await tester.pumpWidget(MyApp(api: api));
       await tester.pumpAndSettle();
       final materialAppElement = tester.element(find.byType(MaterialApp));
-      expect(find.text('Daftar'), findsNothing);
+      expect(find.text('Daftar akun'), findsOneWidget);
       await tester.tap(find.text('Masuk'));
       await tester.pumpAndSettle();
       expect(find.text('Isi username.'), findsOneWidget);
