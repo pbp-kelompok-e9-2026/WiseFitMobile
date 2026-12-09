@@ -4,8 +4,8 @@ import 'package:wisefit_mobile/models/dashboard.dart';
 import 'package:wisefit_mobile/services/dashboard_api.dart';
 import 'package:wisefit_mobile/theme/wisefit_theme.dart';
 
-class ProfileFormScreen extends StatefulWidget {
-  const ProfileFormScreen({
+class DashboardFormScreen extends StatefulWidget {
+  const DashboardFormScreen({
     super.key,
     required this.api,
     required this.initial,
@@ -15,10 +15,10 @@ class ProfileFormScreen extends StatefulWidget {
   final UserProfile initial;
 
   @override
-  State<ProfileFormScreen> createState() => _ProfileFormScreenState();
+  State<DashboardFormScreen> createState() => _DashboardFormScreenState();
 }
 
-class _ProfileFormScreenState extends State<ProfileFormScreen> {
+class _DashboardFormScreenState extends State<DashboardFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _firstName;
   late final TextEditingController _lastName;

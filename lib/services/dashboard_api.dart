@@ -73,6 +73,14 @@ class DashboardApi extends ChangeNotifier {
     return UserProfile.fromJson(payload);
   }
 
+  Future<void> deleteAccount(String password) async {
+    await _send(
+        'DELETE',
+        '/api/dashboard/profile/delete/',
+        body: {'password': password},
+    );
+    }
+
   Future<EcoChallenge> createChallenge(EcoChallengeInput input) async {
     final data = await _send('POST', _challenges, body: input.toJson()) as Json;
     return EcoChallenge.fromJson(data);
@@ -180,4 +188,4 @@ class DashboardApi extends ChangeNotifier {
     _client.close();
     super.dispose();
   }
-}
+}

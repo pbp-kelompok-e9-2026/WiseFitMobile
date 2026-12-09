@@ -6,7 +6,7 @@ import 'package:wisefit_mobile/services/dashboard_api.dart';
 import 'package:wisefit_mobile/theme/wisefit_theme.dart';
 import 'package:wisefit_mobile/widgets/feedback.dart';
 import 'package:wisefit_mobile/screens/dashboard/eco_challenge_page.dart';
-import 'package:wisefit_mobile/screens/dashboard/profile_form_screen.dart';
+import 'package:wisefit_mobile/screens/dashboard/dashboard_form_screen.dart';
 import 'package:wisefit_mobile/screens/dashboard/delete_account_screen.dart';
 
 class DashboardPage extends StatefulWidget {
@@ -37,7 +37,7 @@ class _DashboardPageState extends State<DashboardPage> {
     final saved = await Navigator.push<UserProfile>(
       context,
       MaterialPageRoute(
-        builder: (_) => ProfileFormScreen(api: widget.api, initial: profile),
+        builder: (_) => DashboardFormScreen(api: widget.api, initial: profile),
       ),
     );
     if (saved != null && mounted) {

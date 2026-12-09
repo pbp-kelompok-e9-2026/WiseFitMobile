@@ -4,7 +4,7 @@ import 'package:wisefit_mobile/models/dashboard.dart';
 import 'package:wisefit_mobile/services/dashboard_api.dart';
 import 'package:wisefit_mobile/theme/wisefit_theme.dart';
 import 'package:wisefit_mobile/widgets/feedback.dart';
-import 'eco_challenge_form_screen.dart';
+import 'package:wisefit_mobile/screens/dashboard/eco_challenge_form_screen.dart';
 
 class EcoChallengePage extends StatefulWidget {
   const EcoChallengePage({super.key, required this.api});
@@ -102,7 +102,13 @@ class _EcoChallengePageState extends State<EcoChallengePage> {
           FilledButton(
             onPressed: () {
               final value = int.tryParse(controller.text.trim());
-              Navigator.pop(ctx, value);
+                if (value == null || value < 0) {
+                ScaffoldMessenger.of(ctx).showSnackBar(
+                    const SnackBar(content: Text('Masukkan angka >= 0.')),
+                );
+                return;
+                }
+                Navigator.pop(ctx, value);
             },
             child: const Text('Simpan'),
           ),
