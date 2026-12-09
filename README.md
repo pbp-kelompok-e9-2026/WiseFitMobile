@@ -263,3 +263,7 @@ Panduan fitur, alur penggunaan, integrasi API, aturan akses, dan pengujian imple
 ## Dokumentasi Modul 3
 
 Panduan fitur, alur penggunaan, integrasi API, aturan akses, dan pengujian implementasi mobile tersedia di [Modul 3 — Carbon Footprint](docs/modul-3.md).
+
+## Dokumentasi Modul 5
+
+Panduan fitur, alur penggunaan, integrasi API, aturan akses, dan pengujian implementasi mobile tersedia di [Modul 5 — Dashboard, Profile, & Eco Challenge](docs/modul-5.md)
